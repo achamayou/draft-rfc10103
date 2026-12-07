@@ -976,9 +976,10 @@ Perhaps:
    Threats to strong identification, for example, representing 
    the Statements from one Issuer as those of another
 -->
+<!-- [authors] Agreed; the suggested change ("one Issuer") has been gratefully applied. -->
 
             <li>
-              <t>Threats to strong identification, for example, representing the Statements from one issuer as those of another</t>
+              <t>Threats to strong identification, for example, representing the Statements from one Issuer as those of another</t>
             </li>
             <li>
               <t>Threats to payload integrity, for example, changing the contents of a Signed Statement before making it transparent</t>
