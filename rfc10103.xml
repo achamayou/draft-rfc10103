@@ -1,0 +1,1391 @@
+<?xml version='1.0' encoding='UTF-8'?>
+
+<!DOCTYPE rfc [
+  <!ENTITY nbsp    "&#160;">
+  <!ENTITY zwsp   "&#8203;">
+  <!ENTITY nbhy   "&#8209;">
+  <!ENTITY wj     "&#8288;">
+]>
+
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" ipr="trust200902" docName="draft-ietf-scitt-scrapi-11" number="10103" updates="" obsoletes="" category="std" consensus="true" submissionType="IETF" tocInclude="true" sortRefs="true" symRefs="true" version="3" xml:lang="en">
+
+  <front>
+    <title abbrev="SCRAPI">Supply Chain Integrity, Transparency, and Trust (SCITT) Reference APIs</title>
+    <seriesInfo name="RFC" value="10103"/>
+    <author initials="H." surname="Birkholz" fullname="Henk Birkholz">
+      <organization abbrev="Fraunhofer SIT">Fraunhofer SIT</organization>
+      <address>
+        <postal>
+          <street>Rheinstrasse 75</street>
+          <city>Darmstadt</city>
+          <code>64295</code>
+          <country>Germany</country>
+        </postal>
+        <email>henk.birkholz@ietf.contact</email>
+      </address>
+    </author>
+    <author initials="J." surname="Geater" fullname="Jon Geater">
+      <organization>Bowball Technologies Ltd</organization>
+      <address>
+        <postal>
+          <country>United Kingdom</country>
+        </postal>
+        <email>jonathan@bowball-tech.com</email>
+      </address>
+    </author>
+    <author initials="A." surname="Delignat-Lavaud" fullname="Antoine Delignat-Lavaud">
+      <organization>Microsoft Research</organization>
+      <address>
+        <postal>
+          <street>21 Station Road</street>
+          <city>Cambridge</city>
+          <code>CB1 2FB</code>
+          <country>United Kingdom</country>
+        </postal>
+        <email>antdl@microsoft.com</email>
+      </address>
+    </author>
+    <date year="2026" month="December"/>
+
+    <area>SEC</area>
+    <workgroup>scitt</workgroup>
+
+<!-- [rfced] Please insert any keywords (beyond those that appear in
+the title) for use on https://www.rfc-editor.org/search. 
+-->
+
+<!--[rfced] SCITT
+
+a) How may we expand the first mention of "SCITT" in the Abstract? 
+Is "a Supply Chain Integrity, Transparency, and Trust (SCITT) service" 
+correct (i.e., updating "Transparency Service" to "service" to avoid 
+redundancy)?
+
+In addition, should RFC 9943 be included as shown below?
+
+Original:
+   This document specifies a REST API with the HTTP resources, request
+   and response messages, and error handling needed for an interoperable
+   implementation of a SCITT Transparency Service, as defined by the
+   Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture.
+
+Perhaps:
+   This document specifies a Representational State Transfer (REST) API 
+   with the HTTP resources, request and response messages, and error 
+   handling needed for an interoperable implementation of a Supply 
+   Chain Integrity, Transparency, and Trust (SCITT) service, as 
+   defined by the SCITT Architecture in RFC 9943.
+
+b) Should one instance of "SCITT Transparency Service" in Section 1 be 
+updated as "SCITT service" to avoid redundancy?  
+-->
+    <abstract>
+<t>This document specifies a Representational State Transfer (REST) API with the HTTP resources, request and response messages, and error handling needed for an interoperable implementation of a SCITT Transparency Service, as defined by the Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture.</t>
+    </abstract>
+  </front>
+  <middle>
+
+    <section anchor="sec-introduction">
+      <name>Introduction</name>
+      <t>The Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture <xref target="RFC9943"/> defines the core objects, identifiers, and workflows necessary to interact with a SCITT Transparency Service:</t>
+      <ul spacing="normal">
+        <li>
+          <t>Signed Statements</t>
+        </li>
+        <li>
+          <t>Receipts</t>
+        </li>
+        <li>
+          <t>Transparent Statements</t>
+        </li>
+        <li>
+          <t>Registration Policies</t>
+        </li>
+      </ul>
+      <t>SCITT Reference APIs (SCRAPI) define HTTP resources for a Transparency Service using CBOR Object Signing and Encryption (COSE) <xref target="RFC9052"/>.</t>
+      <section anchor="sec-scope">
+        <name>Scope and Relation to the SCITT Architecture</name>
+        <t>The SCITT Architecture <xref target="RFC9943"/> specifies the conceptual roles, message structures, and workflows of a Transparency Service, but it does not define a concrete protocol by which clients interact with that service.
+This document specifies one such concrete protocol: an HTTP-based Representational State Transfer (REST) API that realizes those interactions in an interoperable way.
+
+<!-- [rfced] The phrase "normative requirements of the SCITT
+Architecture" does not appear elsewhere in this document. May
+we remove this sentence? If not, may we update it as shown below
+(and remove the BCP 14 citations, as they appear in Section 1.2)
+for clarity? Please let us know your preference.
+
+Original:
+   References in this specification to "normative requirements of
+   the SCITT Architecture" are to the requirements expressed using
+   BCP 14 keywords [RFC2119] [RFC8174] in [RFC9943] that pertain to
+   the externally observable behavior of a Transparency Service, ...
+
+Perhaps:
+   In this specification, the "normative requirements of the SCITT
+   Architecture" are the requirements in [RFC9943] that are
+   expressed using BCP 14 keywords and that pertain to the
+   externally observable behavior of a Transparency Service, ...
+-->
+
+References in this specification to "normative requirements of the SCITT Architecture" are to the requirements expressed using BCP 14 keywords <xref target="RFC2119"/> <xref target="RFC8174"/> in <xref target="RFC9943"/> that pertain to the externally observable behavior of a Transparency Service, such as the registration of Signed Statements, the issuance and validation of Receipts, and the publication of the keys used to verify Receipts.</t>
+        <t>In particular, this document defines HTTP resources that satisfy the requirements in the following sections of <xref target="RFC9943"/>:</t>
+        <ul spacing="normal">
+          <li>
+            <t>Registration of Signed Statements (<xref target="RFC9943" section="6.3"/>), realized by the Signed Statement registration resources defined in Sections <xref target="sec-register-signed-statement" format="counter"/> and <xref target="sec-resolve-receipt" format="counter"/>.</t>
+          </li>
+          <li>
+            <t>Issuance of Receipts and construction of Transparent Statements (<xref target="RFC9943" section="7"/>), realized by the Receipt resolution resource defined in <xref target="sec-resolve-receipt"/>.</t>
+          </li>
+          <li>
+            <t>Discovery of the Transparency Service verification keys used by Verifiers to validate Receipts (Sections <xref target="RFC9943" sectionFormat="bare" section="5.1.2"/> and <xref target="RFC9943" sectionFormat="bare" section="9.4"/> of <xref target="RFC9943"/>), realized by the resource defined in <xref target="sec-transparency-service-keys"/>.</t>
+          </li>
+        </ul>
+        <t>The mandatory-to-implement resources listed above are sufficient for an interoperable Transparency Service.</t>
+        <t>The following aspects of <xref target="RFC9943"/> are intentionally out of scope for this document and are not covered by this API:</t>
+        <ul spacing="normal">
+          <li>
+            <t>The internal structure and operation of the Transparency Service's Verifiable Data Structure (<xref target="RFC9943" section="5.1.3"/>).</t>
+          </li>
+          <li>
+            <t>The contents and evaluation of Registration Policies (<xref target="RFC9943" section="5.1.1"/>); this document only defines how the outcome of a policy decision is communicated to clients.</t>
+          </li>
+          <li>
+            <t>The format and semantics of Signed Statements, Receipts, and Transparent Statements themselves, which are defined in <xref target="RFC9943"/> and the COSE specifications referenced therein.</t>
+          </li>
+          <li>
+            <t>Transports other than HTTP and bindings of these resources to other application protocols.</t>
+          </li>
+        </ul>
+      </section>
+      <section anchor="sec-terminology">
+        <name>Terminology</name>
+        <t>
+    The key words "<bcp14>MUST</bcp14>", "<bcp14>MUST NOT</bcp14>",
+    "<bcp14>REQUIRED</bcp14>", "<bcp14>SHALL</bcp14>", "<bcp14>SHALL NOT</bcp14>",
+    "<bcp14>SHOULD</bcp14>", "<bcp14>SHOULD NOT</bcp14>",
+    "<bcp14>RECOMMENDED</bcp14>", "<bcp14>NOT RECOMMENDED</bcp14>",
+    "<bcp14>MAY</bcp14>", and "<bcp14>OPTIONAL</bcp14>" in this document are to be
+    interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as
+    shown here.
+        </t>
+
+<!--[rfced] We note that the term "Artifact Repositories" does not appear 
+in RFC 9943, and it does not appear elsewhere in this document. Please let 
+us know how this text should be updated or if the term should be removed.
+
+Original:
+   This specification uses the terms "Signed Statement", "Receipt", 
+   "Transparent Statement", "Artifact Repositories", "Transparency 
+   Service" and "Registration Policy" as defined in [RFC9943]. 
+-->
+
+<t>This specification uses the terms "Signed Statement", "Receipt", "Transparent Statement", "Artifact Repositories", "Transparency Service", and "Registration Policy" as defined in <xref target="RFC9943"/>.</t>
+        <t>This specification uses "payload" as defined in <xref target="RFC9052"/>.</t>
+      </section>
+    </section>
+    <section anchor="sec-resources">
+      <name>Resources</name>
+      <t>All messages are sent as HTTP GET or POST requests.</t>
+      <t>If the Transparency Service cannot process a client's request, it <bcp14>MUST</bcp14> return an HTTP 4xx or 5xx status code, and the body <bcp14>MUST</bcp14> be a Concise Problem Details object (application/concise-problem-details+cbor) <xref target="RFC9290"/>.</t>
+      <t>The Concise Problem Details object <bcp14>MUST</bcp14> contain the following fields:</t>
+      <ul spacing="normal">
+        <li>
+          <t>title: A human-readable string identifying the error that prevented the Transparency Service from processing the request, ideally short and suitable for inclusion in log messages.</t>
+        </li>
+        <li>
+          <t>detail: A human-readable string describing the error in more depth, ideally with sufficient detail to enable the error to be rectified.</t>
+        </li>
+      </ul>
+      <t>As specified by <xref section="2" sectionFormat="of" target="RFC9290"/>, the <tt>title</tt> and <tt>detail</tt> values use <tt>oltext</tt>, which is either an unadorned Concise Binary Object Representation (CBOR) text string (<tt>text</tt>) or a language-tagged text string (<tt>tag38</tt>).
+When a language needs to be identified explicitly, <tt>tag38</tt> carries a BCP 47 language tag as described in <xref section="A" sectionFormat="of" target="RFC9290"/>.
+If no explicit or implicit language context is available, unadorned text is interpreted with the language tag <tt>en</tt>.</t>
+
+<!-- [rfced] FYI - Section 2: We updated "Constrained" to "Concise"
+in the following sentence to match the term defined in RFC 9290
+and used elsewhere in this document.
+
+Original:
+   SCRAPI is not a CoAP API, but Constrained Problem Details objects
+   [RFC9290] provide a useful encoding for problem details ...
+
+Current:
+   SCRAPI is not a CoAP API, but Concise Problem Details objects
+   [RFC9290] provide a useful encoding for problem details ...
+-->
+
+      <t>SCRAPI is not a CoAP API, but Concise Problem Details objects <xref target="RFC9290"/> provide a useful encoding for problem details and avoid the need to mix CBOR and JSON in resource or client implementations.</t>
+      <t>The following are examples of errors. Note that the examples use "\" line wrapping as described in <xref target="RFC8792"/>:
+      </t>
+      <sourcecode type="cbor-diag"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  / title /         -1: \
+            "Bad Signature Algorithm",
+  / detail /        -2: \
+            "Signing algorithm 'WalnutDSA' not supported"
+}]]></sourcecode>
+      <t>Most error types are specific to the type of request and are defined in the respective subsections below.
+The one exception is the "malformed" error type, which indicates that the Transparency Service could not parse the client's request because it did not comply with this document:</t>
+      <sourcecode type="cbor-diag"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+{
+  / title /         -1: \
+            "Malformed request",
+  / detail /        -2: \
+            "The request could not be parsed"
+}]]></sourcecode>
+      <t>Per the guidance in <xref section="4.6" sectionFormat="of" target="RFC9205"/>, the
+specific HTTP status codes shown in the examples throughout this document are illustrative.
+Status codes can be generated by generic HTTP components (caches, intermediaries, captive portals, gateways, etc.) that are not part of the Transparency Service, and the set of registered HTTP status codes can be extended over time.
+Therefore, clients <bcp14>MUST</bcp14> be prepared to handle any HTTP status code by falling back to the generic class semantics (1xx, 2xx, 3xx, 4xx, or 5xx) of the response when a more specific code is not recognized, and clients <bcp14>MUST</bcp14> rely on the Concise Problem Details object <xref target="RFC9290"/> (when present) rather than the status code alone to determine the application-level cause of an error.</t>
+      <t>Clients handle 5xx responses as defined in Sections <xref section="15.6" sectionFormat="bare" target="RFC9110"/> and <xref section="9.2.2" sectionFormat="bare" target="RFC9110"/> of <xref target="RFC9110"/>.</t>
+      <t>Note that in the case of any error response, the Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field per <xref target="RFC9110"/> in order to request a minimum time for the client to wait before retrying the request.
+In the absence of this header field, this document does not specify a minimum.</t>
+      <t>The following subsections specify the HTTP resources required for conformance, as listed in <xref target="sec-scope"/>.</t>
+      <section anchor="sec-transparency-service-keys">
+
+<!-- [rfced] Sections 2.1-2.4: The first sentence of each of these
+sections begins with "This", which relies on the section title. 
+For clarity, we have updated the text as follows so that each
+one names the resource. Please let us know if any further 
+updates are needed.
+
+Original (Section 2.1):
+   This resource, located at /.well-known/scitt-keys (registered in
+   accordance with [RFC8615] ...
+
+Current:
+   The Transparency Service Keys resource, located at
+   /.well-known/scitt-keys (registered in accordance 
+   with [RFC8615] ...
+
+Original (Section 2.2):
+   This sub-resource, located at /.well-known/scitt-keys/{kid_value},
+   is used to resolve a single public key ...
+
+Current:
+   The Individual Transparency Service Key sub-resource, located at
+   /.well-known/scitt-keys/{kid_value}, is used to resolve a single
+   public key ...
+
+Original (Section 2.3):
+   This resource instructs a Transparency Service to register a
+   Signed Statement on its log.
+
+Current:
+   The Register Signed Statement resource instructs a Transparency
+   Service to register a Signed Statement on its log.
+
+Original (Section 2.4):
+   This resource resolves the Receipt for a given EntryID.
+
+Current:
+   The Resolve Receipt resource resolves the Receipt for a given
+   EntryID.
+-->        
+        <name>Transparency Service Keys</name>
+        <t>The Transparency Service Keys resource, located at <tt>/.well-known/scitt-keys</tt> (registered in accordance with <xref target="RFC8615"/>; see <xref target="sec-well-known-uri-for-key-discovery"/>), is used to discover the public keys that can be used by relying parties to verify Receipts issued by the Transparency Service.</t>
+        <t>Clients interact with this resource by issuing an HTTP GET request and <bcp14>MUST</bcp14> include <tt>Accept: application/cbor</tt> in the request.
+The Transparency Service <bcp14>MUST</bcp14> respond with a COSE Key Set, as defined in <xref section="7" sectionFormat="of" target="RFC9052"/>, serialized as <tt>application/cbor</tt>.</t>
+        <t>Request:</t>
+        <sourcecode type="http-message"><![CDATA[
+GET /.well-known/scitt-keys HTTP/1.1
+Host: transparency.example
+Accept: application/cbor]]></sourcecode>
+        <t>Response:</t>
+        <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 200 OK
+Content-Type: application/cbor
+
+Body (in CBOR diagnostic notation)
+
+[
+  {
+    -1:1,
+    -2:h'65eda5a1...9c08551d',
+    -3:h'1e52ed75...0084d19c',
+    1:2,
+    2:'kid1'
+  },
+  {
+    -1:1,
+    -2:h'bac5b11c...d6a09eff',
+    -3:h'20138bf8...bbfc117e',
+    1:2,
+    2:'kid2'
+  }
+]]]></sourcecode>
+        <t>The Transparency Service <bcp14>MAY</bcp14> stop returning keys 
+it no longer uses to issue Receipts from that resource, following a reasonable delay.
+A delay is considered reasonable if it is sufficient for relying parties to have obtained the key needed to verify any previously issued Receipt.
+
+<!-- [rfced] To improve readability, may we update this
+sentence as follows? This update moves the section number 
+out of the parenthetical and sets off the "during which" 
+clauses with parentheses.
+
+Original:
+   Consistent with key management best practices described in
+   [NIST.SP.800-57pt1r5] (Section 5.3.4, which distinguishes the
+   originator-usage period during which a private key is used to
+   apply cryptographic protection from the recipient-usage period
+   during which the corresponding public key is used to verify that
+   protection), retired public keys used for signing SHOULD remain
+   available for verification for as long as any Receipts signed
+   with them may still need to be verified, unless an alternative
+   key archival or distribution mechanism preserves verifiability
+   for relying parties.
+
+Perhaps:
+   Consistent with the key management best practices described in
+   Section 5.3.4 of [NIST.SP.800-57pt1r5], which distinguishes the
+   originator-usage period (during which a private key is used to
+   apply cryptographic protection) from the recipient-usage period
+   (during which the corresponding public key is used to verify that
+   protection), retired public keys used for signing SHOULD
+   remain available for verification for as long as any
+   Receipts signed with them may still need to be verified,
+   unless an alternative key archival or distribution mechanism
+   preserves verifiability for relying parties.
+-->
+
+Consistent with key management best practices described in <xref target="NIST.SP.800-57pt1r5"/> (Section 5.3.4 of <xref target="NIST.SP.800-57pt1r5"/> distinguishes the originator-usage period during which a private key is used to apply cryptographic protection from the recipient-usage period during which the corresponding public key is used to verify that protection), retired public keys used for signing <bcp14>SHOULD</bcp14> remain available for verification for as long as any Receipts signed with them may still need to be verified, unless an alternative key archival or distribution mechanism preserves verifiability for relying parties.
+Retaining retired keys has operational implications: The Transparency Service is responsible for storing those keys (and their associated metadata, such as <tt>kid</tt> values and validity periods) securely and continuously and for serving them via the Individual Transparency Service Key resource (see <xref target="sec-individual-transparency-service-key"/>) for the entire retention period.
+If retired public keys are not retained, Receipts issued under those keys can no longer be verified by relying parties using only the Transparency Service's published key material, which may break the verifiability of previously issued Receipts and disrupt downstream consumers that depend on long-term verification.</t>
+        <t>A Transparency Service <bcp14>MAY</bcp14> include the <tt>Expires</tt> header field, as defined in <xref section="5.3" sectionFormat="of" target="RFC9111"/>, in responses returned by this resource and by the Individual Transparency Service Key resource (<xref target="sec-individual-transparency-service-key"/>) to indicate how long clients may cache the returned keys.
+A Transparency Service <bcp14>MAY</bcp14> use the <tt>Cache-Control</tt> header field with the <tt>max-age</tt> directive, as defined in <xref section="5.2.2.1" sectionFormat="of" target="RFC9111"/>, for the same purpose; when both are present, <tt>Cache-Control: max-age</tt> takes precedence per <xref section="4.2.1" sectionFormat="of" target="RFC9111"/>.
+The cache lifetime indicated by these headers is a hint about server availability and does not constrain client retention. A relying party that holds a Receipt <bcp14>MUST</bcp14> retain the verification key for as long as it may need to verify that Receipt, independent of any cache lifetime indicated by the Transparency Service.</t>
+        <t>The presence of these headers does not constitute a guarantee of key availability.
+A Transparency Service may still need to retire a key before any indicated cache lifetime has elapsed, for example, in response to suspected compromise or cryptographic algorithm deprecation.
+In such cases, a relying party that holds a Receipt signed with a retired key can request a fresh Receipt for the same Signed Statement at the same position in the Verifiable Data Structure, signed with a current key.</t>
+      </section>
+      <section anchor="sec-individual-transparency-service-key">
+        <name>Individual Transparency Service Key</name>
+        <t>The Individual Transparency Service Key sub-resource, located at <tt>/.well-known/scitt-keys/{kid_value}</tt>, is used to resolve a single public key from a <tt>kid</tt> value contained in a Receipt previously issued by the Transparency Service.</t>
+        <t>Clients interact with this sub-resource by issuing an HTTP GET request and <bcp14>MUST</bcp14> include <tt>Accept: application/cbor</tt> in the request.
+The Transparency Service <bcp14>MUST</bcp14> respond with either a single COSE Key (as defined in <xref section="7" sectionFormat="of" target="RFC9052"/>) serialized as <tt>application/cbor</tt> or a 404 status if no matching key is found.</t>
+        <t>Request:</t>
+        <sourcecode type="http-message"><![CDATA[
+GET /.well-known/scitt-keys/{kid_value} HTTP/1.1
+Host: transparency.example
+Accept: application/cbor]]></sourcecode>
+        <t>Response:</t>
+        <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 200 OK
+Content-Type: application/cbor
+
+Body (in CBOR diagnostic notation)
+
+{
+  -1:1,
+  -2:h'bac5b11c...d6a09eff',
+  -3:h'20138bf8...bbfc117e',
+  1:2,
+  2:'kid_value'
+}]]></sourcecode>
+
+<!-- [rfced] Sections 2.2 and 2.3.3: In the following sentences,
+the citation for [RFC9290] is used as an adjective. May we update
+these sentences as follows so that the citations are not used as
+adjectives?
+
+Original (Section 2.2):
+   When this condition is encountered, an implementation MUST return
+   an error response that is a valid [RFC9290] object.
+   Implementations SHOULD use the error defined below, unless another
+   valid [RFC9290] error better describes the condition:
+
+Perhaps:
+   When this condition is encountered, an implementation MUST return
+   an error response that is a valid Concise Problem Details object
+   [RFC9290]. Implementations SHOULD use the error defined below,
+   unless another error that is valid per [RFC9290] better describes
+   the condition:
+
+Original (Section 2.3.3):
+   When such a condition is encountered, an implementation MUST
+   return an error response that is a valid [RFC9290] object.
+   Implementations SHOULD use the corresponding error defined below,
+   unless another valid [RFC9290] error better describes the
+   condition.
+
+Perhaps:
+   When such a condition is encountered, an implementation MUST
+   return an error response that is a valid Concise Problem Details
+   object [RFC9290]. Implementations SHOULD use the corresponding
+   error defined below, unless another error that is valid per
+   [RFC9290] better describes the condition.
+-->
+
+        <t>The following expected error is defined for the condition described below.
+When this condition is encountered, an implementation <bcp14>MUST</bcp14> return an error response that is a valid <xref target="RFC9290"/> object.
+Implementations <bcp14>SHOULD</bcp14> use the error defined below, unless another valid <xref target="RFC9290"/> error better describes the condition:</t>
+        <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 404 Not Found
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: "No such key",
+  / detail /        -2: "No key could be found for this kid value"
+}]]></sourcecode>
+        <t>To avoid requiring clients to infer an encoding convention from any particular <tt>kid</tt> value, this document specifies that the base64url form is always valid.
+For every <tt>kid</tt> value used by the service, this resource <bcp14>MUST</bcp14> accept the base64url encoding of the <tt>kid</tt> value, without padding, as <tt>{kid_value}</tt>.
+If a <tt>kid</tt> value is safe for use as a URI path segment without percent-encoding, this resource <bcp14>MUST</bcp14> also accept the <tt>kid</tt> value itself as <tt>{kid_value}</tt>.
+Both forms, when present, identify the same key.
+A Transparency Service <bcp14>MUST NOT</bcp14> use <tt>kid</tt> values whose raw and base64url forms would make the same URL identify different keys.</t>
+        <t><xref section="2" sectionFormat="of" target="RFC7515"/> specifies base64url encoding as follows:</t>
+<blockquote><t>Base64 encoding using the URL- and filename-safe character set
+defined in Section 5 of RFC 4648 <xref target="RFC4648"/>, with all trailing '='
+characters omitted (as permitted by Section <xref target="RFC4648" section="3.2" sectionFormat="bare"></xref> [of <xref target="RFC4648"/>]) and without the inclusion of any line breaks,
+whitespace, or other additional characters.  Note that the base64url
+encoding of the empty octet sequence is the empty string.
+(See Appendix <xref target="RFC7515" section="C" sectionFormat="bare"/> [of <xref target="RFC7515"/>] for notes on implementing base64url
+encoding without padding.)</t></blockquote>
+        <t>It is <bcp14>RECOMMENDED</bcp14> to use COSE Key Thumbprint, as defined in <xref target="RFC9679"/>, as the mechanism to assign a <tt>kid</tt> to Transparency Service keys.
+<xref target="RFC9679"/> provides a well-specified, canonical method to deterministically derive a unique <tt>kid</tt> value directly from the COSE Key itself.
+Using this mechanism offers several benefits to implementers:</t>
+        <ul spacing="normal">
+          <li>
+            <t>it ensures that the <tt>kid</tt> is uniquely and reproducibly bound to the key material</t>
+          </li>
+          <li>
+            <t>it removes the need for an out-of-band identifier assignment process</t>
+          </li>
+          <li>
+            <t>it enables independent parties to compute and verify the same <tt>kid</tt> for a given key, which simplifies key discovery and reduces the risk of <tt>kid</tt> collisions across Transparency Services</t>
+          </li>
+        </ul>
+      </section>
+      <section anchor="sec-register-signed-statement">
+        <name>Register Signed Statement</name>
+        <t>The Register Signed Statement resource instructs a Transparency Service to register a Signed Statement on its log.
+Since log implementations may take many seconds or longer to reach finality, this API provides an asynchronous mode that returns a locator for the eventual Receipt resource, which the client can poll to retrieve the Receipt once registration completes.</t>
+        <t>The following is a non-normative example of an HTTP request to register a Signed Statement:</t>
+        <t>Request:</t>
+
+        <sourcecode type="http-message"><![CDATA[
+POST /entries HTTP/1.1
+Host: transparency.example
+Accept: application/cbor
+Accept: application/cose
+Content-Type: application/cose
+
+Body (in CBOR diagnostic notation)
+
+18([ / COSE Sign1           /
+  <<{
+    / signature alg         / 1:  -35, # ES384
+    / key identifier        / 4:   h'75726e3a...32636573',
+    / cose sign1 type       / 16:  "application/example+cose",
+    / payload-hash-alg      / 258: -16, # sha-256
+    / preimage-content-type / 259: "application/spdx+json",
+    / payload-location      / 260: "https://.../manifest.json",
+    / CWT Claims            / 15: {
+      / Issuer  / 1: "vendor.example",
+      / Subject / 2: "vendor.product.example",
+    }
+  }>>,                          / Protected Header   /
+  {},                           / Unprotected Header /
+  / Payload, sha-256 digest of file stored at payload-location /
+  h'935b5a91...e18a588a',
+  h'269cd68f4211dffc...0dcb29c' / Signature /
+])]]></sourcecode>
+
+<!-- [rfced] We are having trouble understanding the
+following sentence. Does it mean that the Transparency Service
+verifies the Signed Statement as part of applying its Registration
+Policy (as stated later in this section)? If so, may we update the
+sentence as follows? If not, please clarify.
+
+Original:
+   A Transparency Service depends on the verification of the
+   Signed Statement in the Registration Policy.
+
+Perhaps:
+   A Transparency Service verifies the Signed Statement as part of
+   applying its Registration Policy.
+-->
+        <t>A Transparency Service depends on the verification of the Signed Statement in the Registration Policy.</t>
+        <t>The Registration Policy for the Transparency Service <bcp14>MUST</bcp14> be applied before any additional processing.
+The details of Registration Policies are out of scope for this document.</t>
+        <t>Signed Statements <bcp14>MAY</bcp14> use detached payloads, as described in <xref target="RFC9943"/>.
+When a Signed Statement is submitted with a detached payload,
+the Transparency Service still requires access to the payload content in order to verify the signature as part of applying the Registration Policy.
+The mechanism by which the payload is made available to the Transparency Service is implementation specific.</t>
+        <t>Response:</t>
+        <t>The response is one of those described in the following subsections.</t>
+        <section anchor="sec-status-201-registration-is-successful">
+          <name>Status 201 - Registration Is Successful</name>
+
+<!-- [rfced] Citations
+ 
+a) We note that RFC 9162 is cited only within the examples 
+in Sections 2.3.1 and 2.4.1. May we add a sentence in Section 2.3.1 
+so that RFC 9162 is cited in the running text? Please let us 
+know if the suggested text is agreeable or if you prefer otherwise.
+
+Original:
+   If the Transparency Service is able to produce a Receipt within
+   a reasonable time, it MAY return it directly.
+
+Perhaps:
+   If the Transparency Service is able to produce a Receipt within
+   a reasonable time, it MAY return it directly. The following
+   example uses a SHA-256 Merkle Tree [RFC9162].
+
+b) FYI: As RFC 8792 was only cited within examples and not in the 
+running text, we added the following sentence to Section 2. Please 
+let us know if this is agreeable.
+
+Original:
+   Examples of errors may include:
+
+Current:   
+   The following are examples of errors. Note that the examples use
+   "\" line wrapping as described in [RFC8792]:
+
+c) As RFC 8792 is cited only for the line-wrapping
+convention used in the examples, and this citation does not
+appear to be required to implement this specification, may we
+move RFC 8792 to the Informative References section?   
+-->
+
+          <t>If the Transparency Service is able to produce a Receipt within a reasonable time, it <bcp14>MAY</bcp14> return it directly.</t>
+
+<!--[rcfced] Sections 2.3.1 and 2.4.1: The comment "RFC9162
+SHA-256" in the examples appears to label vds value 1, which is
+registered as "RFC9162_SHA256" in the "COSE Verifiable Data
+Structure Algorithms" registry 
+(https://www.iana.org/assignments/cose). Should this 
+comment use the registered name (option A)? Or, if it is intended 
+to refer to RFC 9162, may we add a space (option B)?
+
+Original:
+   / vds       / 395 : 1, # RFC9162 SHA-256
+
+Perhaps A (registered name):
+   / vds       / 395 : 1, # RFC9162_SHA256
+
+or
+Perhaps B (RFC reference):
+   / vds       / 395 : 1, # RFC 9162 SHA-256
+-->          
+          <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 201 Created
+Location: https://transparency.example/entries/67ed...befe
+Content-Type: application/cose
+
+Body (in CBOR diagnostic notation)
+
+/ cose-sign1 / 18([
+  / protected   / <<{
+    / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
+    / algorithm / 1 : -7,  # ES256
+    / vds       / 395 : 1, # RFC9162 SHA-256
+    / claims / 15 : {
+      / issuer  / 1 : "https://blue.notary.example",
+      / subject / 2 : "https://green.software.example/cli@v1.2.3",
+    },
+  }>>,
+  / unprotected / {
+    / proofs / 396 : {
+      / inclusion / -1 : [
+        <<[
+          / size / 9, / leaf / 8,
+          / inclusion path /
+          h'7558a95f...e02e35d6'
+        ]>>
+      ],
+    },
+  },
+  / payload     / null,
+  / signature   / h'02d227ed...ccd3774f'
+])]]></sourcecode>
+          <t>The response contains the Receipt for the Signed Statement.
+The response <bcp14>MUST</bcp14> contain a <tt>Location</tt> header field whose value is the URL of the Receipt resource (see <xref target="sec-resolve-receipt"/>).
+Fresh Receipts may be requested through the resource identified in the <tt>Location</tt> header.</t>
+          <t>Transparency Services that support both synchronous and asynchronous registration <bcp14>MUST</bcp14> return the same <tt>Location</tt> URL for the same registered Signed Statement regardless of which registration mode was used.</t>
+        </section>
+        <section anchor="sec-status-202-registration-is-running">
+
+<!-- [rfced] Section 2.3.2 states that the Transparency Service 
+MAY include a Retry-After header in a 202 response, whereas 
+Section 5.2 states that operators SHOULD communicate a retry 
+interval via the Retry-After header on 202 responses. 
+(Section 2.4.2 uses SHOULD for 204 responses.) Please review 
+and let us know if any updates are needed for consistency.
+
+Section 2.3.2:
+   The Transparency Service MAY include a Retry-After header in the
+   HTTP response to help with polling.
+
+Section 5.2:
+   Operators SHOULD configure a minimum retry interval ... and SHOULD
+   communicate it to clients via the Retry-After header on relevant
+   responses (e.g., 202, 204, 429, and 503), unless the service does
+   not support client polling or retries for those responses.
+-->          
+          <name>Status 202 - Registration Is Running</name>
+          <t>In cases where the registration request is accepted but the Transparency Service is not able to produce a Receipt in a reasonable time, it returns a 202 Accepted response, as shown in this non-normative example:</t>
+          <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 202 Accepted
+Location: https://transparency.example/entries/67ed...befe
+Content-Length: 0
+Retry-After: <seconds>]]></sourcecode>
+          <t>The response <bcp14>MUST</bcp14> contain a <tt>Location</tt> header field whose value is the URL of the eventual Receipt resource (see <xref target="sec-resolve-receipt"/>).
+The client polls this resource to retrieve the Receipt once registration completes.</t>
+          <t>The Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.</t>
+        </section>
+        <section anchor="sec-status-400-invalid-client-request">
+          <name>Status 400 - Invalid Client Request</name>
+          <t>The following expected errors are defined for the conditions described below.
+When such a condition is encountered, an implementation <bcp14>MUST</bcp14> return an error response that is a valid <xref target="RFC9290"/> object.
+Implementations <bcp14>SHOULD</bcp14> use the corresponding error defined below, unless another valid <xref target="RFC9290"/> error better describes the condition.</t>
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: \
+          "Bad Signature Algorithm",
+  / detail /        -2: \
+          "Signed Statement contained a non-supported algorithm"
+}]]></sourcecode>
+
+<!-- [rfced] Section 2.3.3: In this example, the line break for
+the title value occurs after the opening quotation mark rather
+than before it. May we update it as follows for consistency?
+
+Original:
+   / title /         -1: "\
+           Confirmation Missing",
+   / detail /        -2: \
+           "Signed Statement did not contain proof of possession"
+             
+Perhaps:
+   / title /         -1: \
+           "Confirmation Missing",
+   / detail /        -2: \
+           "Signed Statement did not contain proof of possession"
+-->
+
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: "\
+          Confirmation Missing",
+  / detail /        -2: \
+          "Signed Statement did not contain proof of possession"
+}]]></sourcecode>
+
+<!-- [rfced] FYI - Section 2.3.3: We added a space before
+the "\" so that the text unwraps as "current Registration"
+(rather than "currentRegistration").
+
+Original:
+   "Signed Statement not accepted by the current\
+   Registration Policy"
+
+Current:
+   "Signed Statement not accepted by the current \
+   Registration Policy"
+-->
+
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: \
+          "Payload Missing",
+  / detail /        -2: \
+          "Signed Statement payload must be present"
+}]]></sourcecode>
+
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: \
+          "Rejected",
+  / detail /        -2: \
+          "Signed Statement not accepted by the current \
+          Registration Policy"
+}]]></sourcecode>
+
+<!-- [rfced] Section 2.3.3: This section lists errors for the
+Register Signed Statement resource. However, the "Invalid locator"
+error below appears to relate to the locator that the client polls
+in Section 2.4 (Resolve Receipt), not to the registration request.
+Please confirm that this error belongs in this section, or let us
+know if it should be moved to Section 2.4.
+
+Original:
+   {
+     / title /         -1: "Invalid locator",
+     / detail /        -2: "Operation locator is not in a valid form"
+   }
+-->
+
+          <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 400 Bad Request
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: "Invalid locator",
+  / detail /        -2: "Operation locator is not in a valid form"
+}]]></sourcecode>
+
+        </section>
+        <section anchor="sec-status-429-too-many-requests">
+          <name>Status 429 - Too Many Requests</name>
+          <t>If a client is polling for an in-progress registration too frequently, then the Transparency Service <bcp14>MAY</bcp14>, in addition to implementing rate limiting, return a 429 response:</t>
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/concise-problem-details+cbor
+Retry-After: <seconds>
+
+{
+  / title /         -1: \
+          "Too Many Requests",
+  / detail /        -2: \
+          "Only <number> requests per <period> are allowed."
+}]]></sourcecode>
+        </section>
+      </section>
+      <section anchor="sec-resolve-receipt">
+        <name>Resolve Receipt</name>
+
+<!-- [rfced] This sentence states that the Resolve Receipt resource 
+is identified by the Location header returned in the 202 response. 
+However, Section 2.3.1 states that the 201 response also contains a 
+Location header whose value is the URL of the Receipt resource. 
+Should the 201 response be mentioned here as well? If so, may we 
+update the text as follows?
+
+Original:
+   It is the resource identified by the Location header returned in
+   the 202 Accepted response to an asynchronous registration request
+   (see Section 2.3), and it may also be used at any later time to
+   obtain a fresh Receipt for a previously registered Signed
+   Statement.
+
+Perhaps:
+   It is the resource identified by the Location header returned in
+   the 201 Created or 202 Accepted response to a registration request
+   (see Section 2.3), and it may also be used at any later time to
+   obtain a fresh Receipt for a previously registered Signed
+   Statement.
+-->
+
+        <t>The Resolve Receipt resource resolves the Receipt for a given <tt>EntryID</tt>.
+It is the resource identified by the <tt>Location</tt> header returned in the 202 Accepted response to an asynchronous registration request (see <xref target="sec-register-signed-statement"/>), and it may also be used at any later time to obtain a fresh Receipt for a previously registered Signed Statement.</t>
+        <t>A client polls this resource to obtain the Receipt.
+The response is one of the following:</t>
+        <ul spacing="normal">
+          <li>
+            <t>200, once registration is complete and the Receipt is available;</t>
+          </li>
+          <li>
+            <t>204, while registration is still in progress; or</t>
+          </li>
+          <li>
+            <t>404, if no Receipt exists for the <tt>EntryID</tt>, including when registration has failed.</t>
+          </li>
+        </ul>
+        <t>Request:</t>
+        <sourcecode type="http-message"><![CDATA[
+GET /entries/67ed41f1de6a...cfc158694ed0befe HTTP/1.1
+Host: transparency.example
+Accept: application/cose]]></sourcecode>
+
+        <t>Response:</t>
+        <t>The response is one of those described in the following subsections.</t>
+        <section anchor="sec-status-200-ok">
+          <name>Status 200 - OK</name>
+          <t>If the Receipt is found:</t>
+          <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 200 OK
+Location: https://transparency.example/entries/67ed...befe
+Content-Type: application/cose
+
+Body (in CBOR diagnostic notation)
+
+/ cose-sign1 / 18([
+  / protected   / <<{
+    / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
+    / algorithm / 1 : -7,  # ES256
+    / vds       / 395 : 1, # RFC9162 SHA-256
+    / claims / 15 : {
+      / issuer  / 1 : "https://blue.notary.example",
+      / subject / 2 : "https://green.software.example/cli@v1.2.3",
+    },
+  }>>,
+  / unprotected / {
+    / proofs / 396 : {
+      / inclusion / -1 : [
+        <<[
+          / size / 9, / leaf / 8,
+          / inclusion path /
+          h'7558a95f...e02e35d6'
+        ]>>
+      ],
+    },
+  },
+  / payload     / null,
+  / signature   / h'02d227ed...ccd3774f'
+])]]></sourcecode>
+        </section>
+        <section anchor="sec-status-204-registration-is-running">
+          <name>Status 204 - Registration Is Running</name>
+          <t>If the registration identified by the <tt>EntryID</tt> is still in progress, the Transparency Service returns a 204 No Content response, as in this non-normative example:</t>
+          <sourcecode type="http-message"><![CDATA[
+HTTP/1.1 204 No Content
+Retry-After: <seconds>
+Cache-Control: no-store]]></sourcecode>
+
+          <t>The Transparency Service <bcp14>SHOULD</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.
+Because a 204 response is transient and the resource is expected to return a Receipt once registration completes, the Transparency Service <bcp14>SHOULD</bcp14> set <tt>Cache-Control: no-store</tt> to prevent caching of the in-progress response.</t>
+        </section>
+        <section anchor="sec-status-404-not-found">
+          <name>Status 404 - Not Found</name>
+          <t>If there is no Receipt found for the specified <tt>EntryID</tt>, the Transparency Service <bcp14>MUST</bcp14> respond with a 4xx-class status code (typically 404 Not Found) and a Concise Problem Details object <xref target="RFC9290"/>, as in the following example:</t>
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 404 Not Found
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: \
+          "Not Found",
+  / detail /        -2: \
+          "Receipt with entry ID <id> not known \
+          to this Transparency Service"
+}]]></sourcecode>
+          <t>A 404 response is also returned when an asynchronous registration has failed and no Receipt will be produced.
+In that case, the Transparency Service <bcp14>MAY</bcp14> enrich the Concise Problem Details object with application-specific detail explaining why registration did not complete, as in this non-normative example:</t>
+          <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 404 Not Found
+Content-Type: application/concise-problem-details+cbor
+
+{
+  / title /         -1: \
+          "Registration Failed",
+  / detail /        -2: \
+          "Signed Statement with entry ID <id> could not \
+          be persisted to the log"
+}]]></sourcecode>
+          <t>As an example, a successful asynchronous registration followed by Receipt resolution uses the following sequence, where "TS" is the Transparency Service:</t>
+          <artwork><![CDATA[
+Initial exchange:
+
+Client --- POST /entries (Signed Statement) --> TS
+Client <-- 202 Location: .../entries/123    --- TS
+
+It may happen zero or more times:
+
+Client --- GET .../entries/123              --> TS
+Client <-- 204 Retry-After: <seconds>       --- TS
+
+Finally:
+
+Client --- GET .../entries/123              --> TS
+Client <-- 200 (Receipt)                    --- TS
+]]></artwork>
+        </section>
+      </section>
+    </section>
+    <section anchor="sec-privacy-considerations">
+      <name>Privacy Considerations</name>
+      <t>The privacy considerations in <xref target="RFC9943" section="8"/> apply to this document.</t>
+    </section>
+    <section anchor="sec-security-considerations">
+      <name>Security Considerations</name>
+      <section anchor="sec-general-scope">
+        <name>General Scope</name>
+        <t>This document describes the interoperable API for client calls to, and implementations of, a Transparency Service as specified in <xref target="RFC9943"/>.
+
+<!-- [rfced] To avoid repeating "security considerations", 
+we updated this sentence as follows. Please let us know of 
+any objections.
+
+Original:
+   As such, the security considerations in this section are
+   concerned only with security considerations that are relevant
+   at that implementation layer.
+
+Current:
+   As such, this section addresses only the security
+   considerations that are relevant at that implementation layer.
+-->
+
+As such, this section addresses only the security considerations that are relevant at that implementation layer.
+All questions of security of the related COSE formats, algorithm choices, cryptographic envelopes, verifiable data structures, and the like are handled elsewhere and are out of scope for this document.</t>
+      </section>
+      <section anchor="sec-applicable-environment">
+        <name>Applicable Environment</name>
+        <t>SCITT is concerned with issues of cross-boundary, supply-chain-wide data integrity and, as such, must assume a very wide range of deployment environments.
+Thus, no assumptions can be made about the security of the computing environment in which any client implementation of this specification runs.</t>
+      </section>
+      <section anchor="sec-authentication">
+        <name>Authentication</name>
+        <t>Authentication is out of scope for this document.
+Implementations <bcp14>MAY</bcp14> authenticate clients, for example, for the purposes of authorization or preventing denial-of-service (DoS) attacks.
+If authentication is not implemented, rate limiting or other DoS mitigations <bcp14>MUST</bcp14> be implemented.</t>
+      </section>
+      <section anchor="sec-threat-model">
+        <name>Threat Model</name>
+        <section anchor="sec-in-scope">
+          <name>In Scope</name>
+          <t>The most serious threats to implementations on Transparency Services are ones that would cause the failure of their main promises, namely:</t>
+          <ul spacing="normal">
+
+<!--[rfced] Is "one issuer" correct or should it be "one Issuer"?
+
+Original:
+   Threats to strong identification, for example, representing 
+   the Statements from one issuer as those of another
+
+Perhaps:
+   Threats to strong identification, for example, representing 
+   the Statements from one Issuer as those of another
+-->
+
+            <li>
+              <t>Threats to strong identification, for example, representing the Statements from one issuer as those of another</t>
+            </li>
+            <li>
+              <t>Threats to payload integrity, for example, changing the contents of a Signed Statement before making it transparent</t>
+            </li>
+            <li>
+              <t>Threats to non-equivocation, for example, attacks enabling the presentation or verification of divergent proofs for the same Statement payload</t>
+            </li>
+          </ul>
+          <section anchor="sec-denial-of-service-attacks">
+            <name>Denial-of-Service Attacks</name>
+            <t>While DoS attacks are very hard to defend against completely, and Transparency Services are unlikely to be in the critical path of any safety-liable operation, any attack that could cause the <em>silent</em> failure of Signed Statement registration, for example, should be considered in scope.</t>
+            <t>The impact of DoS attacks can be detected by a client checking that the Transparency Service has registered any submitted Signed Statement and returned a Receipt.
+Since verification of Receipts does not require the involvement of the Transparency Service, a DoS attack cannot cause the silent loss of a registration.
+However, this relies on clients actively checking for Receipts and does not prevent the disruption itself.</t>
+
+<!-- [rfced] The term "needs-must" may be unclear to some
+readers. Does "needs-must basis" mean "as-needed basis"? If
+so, may we update the sentence as follows?
+
+Original:
+   Clients of Transparency Services that need to detect delayed or
+   lost registrations MUST ensure that Receipts are available for
+   their registered Statements, either on a periodic or needs-must
+   basis, depending on the use case.
+
+Perhaps:
+   Clients of Transparency Services that need to detect delayed or
+   lost registrations MUST ensure that Receipts are available for
+   their registered Statements, either periodically or as needed,
+   depending on the use case.
+-->
+
+            <t>Clients of Transparency Services that need to detect delayed or lost registrations <bcp14>MUST</bcp14> ensure that Receipts are available for their registered Statements, either on a periodic or needs-must basis, depending on the use case.</t>
+            <t>Beyond this, implementers of Transparency Services <bcp14>MUST</bcp14> follow general good practice for defending against network attacks such as flooding, including defenses such as rate limiting.</t>
+          </section>
+          <section anchor="sec-eavesdropping">
+            <name>Eavesdropping</name>
+            <t>Since the purpose of this API is to ultimately put the message payloads on a Transparency Log, there is limited risk of eavesdropping.
+Nonetheless, transparency may mean "within a limited community" rather than "in full public", so implementers <bcp14>MUST</bcp14> add protections against man-in-the-middle attacks and network eavesdropping, such as TLS.</t>
+          </section>
+          <section anchor="sec-message-modification-attacks">
+            <name>Message Modification Attacks</name>
+            <t>Modification attacks are mitigated by the use of the Issuer signature on the Signed Statement.</t>
+          </section>
+          <section anchor="sec-message-insertion-attacks">
+            <name>Message Insertion Attacks</name>
+            <t>Insertion attacks are mitigated by the use of the Issuer signature on the Signed Statement; therefore, care must be taken in the protection of Issuer keys and credentials to avoid theft and impersonation.</t>
+          </section>
+        </section>
+        <section anchor="sec-out-of-scope">
+          <name>Out of Scope</name>
+          <section anchor="sec-replay-attacks">
+            <name>Replay Attacks</name>
+            <t>Replay attacks are not particularly concerning for SCITT or SCRAPI:
+Once a statement is made, it is intended to be immutable and non-repudiable, so making it twice should not lead to any particular issues.
+There could be issues at the payload level (for instance, the statement "it is raining" may be true when first submitted but not when replayed), but, being payload-agnostic, implementations of SCITT cannot be required to address such issues.</t>
+            <t>If the semantic content of the payload is time-dependent and susceptible to replay attacks in this way, then timestamps <bcp14>MUST</bcp14> be added to the protected header signed by the Issuer.
+The <tt>iat</tt> claim in a <tt>CWT_Claims</tt> header parameter <xref target="RFC9597"/> <bcp14>MUST</bcp14> be used when the Issuer provides the timestamp itself. 
+
+<!-- [rfced] FYI - For clarity, we have updated this sentence as
+follows. We moved "when a timestamp from a third party is
+required" to the beginning of the sentence, set off the example
+with parentheses, changed "mechanic" to "mechanism" for
+consistency, and moved the citations so they are not used as
+adjectives. Please let us know if this changes the intended
+meaning.
+
+Original:
+   The COSE header parameters defined in [RFC9921] for including
+   [RFC3161] timestamp tokens or a similar mechanic, for example an
+   Epoch Marker [I-D.ietf-rats-epoch-markers] Claim in the
+   'CWT_Claims' header parameter, SHOULD be used, where a timestamp
+   from a third party is required, unless another protected-header
+   mechanism is specified by the applicable profile.
+
+Current:
+   When a timestamp from a third party is required, the COSE header
+   parameters defined in [RFC9921] for including timestamp tokens
+   [RFC3161] or a similar mechanism (for example, an Epoch Marker
+   Claim [EPOCH-MARKERS] in the 'CWT_Claims' header parameter) SHOULD 
+   be used, unless another protected-header mechanism is specified 
+   by the applicable profile.
+-->
+
+When a timestamp from a third party is required, the COSE header parameters defined in <xref target="RFC9921"/> for including timestamp tokens <xref target="RFC3161"/> or a similar mechanism (for example, an Epoch Marker Claim <xref target="I-D.ietf-rats-epoch-markers"/> in the 'CWT_Claims' header parameter) <bcp14>SHOULD</bcp14> be used, unless another protected-header mechanism is specified by the applicable profile.
+Other mechanisms for including timestamps in the protected header <bcp14>MAY</bcp14> also be used.</t>
+          </section>
+          <section anchor="sec-message-deletion-attacks">
+            <name>Message Deletion Attacks</name>
+            <t>Once registered with a Transparency Service, Signed Statements cannot be deleted. 
+
+<!-- [rfced] We are having trouble understanding "else" in this sentence. 
+As the previous sentence states that registered Signed Statements cannot
+be deleted, should this sentence indicate that a message deletion attack 
+must occur before registration and, as a result, is indistinguishable 
+from a man-in-the-middle or DoS attack? If so, may we update the sentence
+as follows? If not, please clarify.
+
+Original:
+   Thus, any message deletion attack must occur prior to
+   registration else it is indistinguishable from a man-in-the-middle
+   or denial-of-service attack on this interface.
+
+Perhaps:
+   Thus, any message deletion attack must occur prior to
+   registration, in which case it is indistinguishable from a
+   man-in-the-middle or DoS attack on this interface.
+-->             
+             
+            Thus, any message deletion attack must occur prior to registration else it is indistinguishable from a man-in-the-middle or DoS attack on this interface.</t>
+          </section>
+          <section anchor="sec-use-of-unauthenticated-http-metadata">
+            <name>Use of Unauthenticated HTTP Metadata</name>
+            <t>Implementations that serve multiple application profiles <bcp14>MAY</bcp14> use unauthenticated HTTP-layer signals, such as request headers or distinct registration endpoints, to route incoming Signed Statements to
+profile-specific processing.</t>
+            <t>However, these signals are not signed, are not committed to the Verifiable Data Structure, and cannot be replayed by Auditors.</t>
+            <t>Implementations <bcp14>MUST NOT</bcp14> use unauthenticated signals as authoritative inputs to the registration decision.</t>
+            <t>Implementations that use such signals for early dispatch <bcp14>MUST</bcp14> ensure that any processing decisions that affect the outcome of registration are fully determined by authenticated inputs or are otherwise captured in the Verifiable Data Structure, such that the registration process remains deterministic and replayable by Auditors.</t>
+            <t>The authoritative identification of the application profile is carried within the protected header or payload of the Signed Statement and <bcp14>MUST</bcp14> be verified after signature authentication.</t>
+          </section>
+        </section>
+      </section>
+    </section>
+    <section anchor="sec-operational-considerations">
+      <name>Operational Considerations</name>
+      <section anchor="sec-client-retry-behavior">
+        <name>Client Retry Behavior</name>
+        <t>Aggressive client retry or polling behavior can significantly impact a Transparency Service, increasing load and, in extreme cases, amplifying transient failures into sustained outages.</t>
+        <t>Clients that retry a request <bcp14>MUST</bcp14> honor any <tt>Retry-After</tt> header field (defined in <xref section="10.2.3" sectionFormat="of" target="RFC9110"/>) returned by the Transparency Service, treating it as a minimum interval before retrying.
+In its absence, clients that retry a request <bcp14>MUST</bcp14> apply exponential backoff with jitter, cap the total number of retries, and avoid synchronizing retries across clients.</t>
+      </section>
+      <section anchor="sec-server-side-retry-configuration">
+        <name>Server-Side Retry Configuration</name>
+        <t>Operators <bcp14>SHOULD</bcp14> configure a minimum retry interval appropriate for the expected registration latency and service capacity and <bcp14>SHOULD</bcp14> communicate it to clients via the <tt>Retry-After</tt> header on relevant responses (e.g., 202, 204, 429, and 503), unless the service does not support client polling or retries for those responses. The interval should account for worst-case registration time, sustainable request volume, and intermediary behavior.</t>
+      </section>
+      <section anchor="sec-rate-limiting">
+        <name>Rate Limiting</name>
+        <t>As noted in Sections <xref target="sec-authentication" format="counter"/> and <xref target="sec-denial-of-service-attacks" format="counter"/>, rate limiting or other DoS mitigations are required.
+The specific per-client policy is implementation dependent and typically varies with whether and how clients are authenticated (e.g., per identity for authenticated clients versus per source IP for unauthenticated clients), the cost of the operation, and the deployment environment.</t>
+        <t>When a client exceeds the configured rate limit, the Transparency Service <bcp14>MUST</bcp14> return a 429 response (see <xref target="sec-status-429-too-many-requests"/>) that includes a <tt>Retry-After</tt> header field.</t>
+      </section>
+    </section>
+    <section anchor="sec-iana-considerations">
+      <name>IANA Considerations</name>
+      <section anchor="sec-well-known-uri-for-key-discovery">
+        <name>Well-Known URI for Key Discovery</name>
+        <t>IANA has registered the following URI suffix in the "Well-Known URIs" registry in accordance with <xref target="RFC8615"/>.
+The normative behavior of this resource and its <tt>/{kid_value}</tt> sub-resource is specified in Sections <xref target="sec-transparency-service-keys" format="counter"/> and <xref target="sec-individual-transparency-service-key" format="counter"/>.</t>
+
+<table anchor="tab-well-known-uri">
+  <name>Well-Known URIs Registry</name>
+  <thead>
+    <tr>
+      <th>URI Suffix</th>
+      <th>Reference</th>
+      <th>Status</th>
+      <th>Change Controller</th>
+      <th>Related Information</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>scitt-keys</td>
+      <td>RFC 10103</td>
+      <td>permanent</td>
+      <td>IETF</td>
+      <td><xref target="RFC9943"/></td>
+    </tr>
+  </tbody>
+</table>
+      </section>
+    </section>
+  </middle>
+  <back>
+
+<displayreference target="I-D.ietf-rats-epoch-markers" to="EPOCH-MARKERS"/>
+    <references anchor="sec-combined-references">
+      <name>References</name>
+      <references anchor="sec-normative-references">
+        <name>Normative References</name>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8174.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9943.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8615.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9052.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9110.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9111.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9205.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9290.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.7515.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4648.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9679.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9597.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9921.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3161.xml"/>
+        <reference anchor="NIST.SP.800-57pt1r5" target="https://doi.org/10.6028/NIST.SP.800-57pt1r5">
+          <front>
+            <title>Recommendation for Key Management: Part 1 - General</title>
+            <author initials="E." surname="Barker" fullname="Elaine Barker">
+              <organization/>
+            </author>
+            <date year="2020" month="May"/>
+          </front>
+          <seriesInfo name="NIST" value="SP 800-57 Part 1 Revision 5"/>
+          <seriesInfo name="DOI" value="10.6028/NIST.SP.800-57pt1r5"/>
+          <refcontent>National Institute of Standards and Technology</refcontent>
+        </reference>
+      </references>
+      <references anchor="sec-informative-references">
+        <name>Informative References</name>
+
+<!--[ietf-rats-epoch-markers-09]
+IESG state: I-D exists
+-->
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.draft-ietf-rats-epoch-markers-09.xml" />
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9162.xml"/>
+      </references>
+    </references>
+
+    <section anchor="contributors" numbered="false">
+      <name>Contributors</name>
+      <contact initials="O." surname="Steele" fullname="Orie Steele">
+        <organization>Transmute</organization>
+        <address>
+          <postal>
+            <country>United States of America</country>
+          </postal>
+          <email>orie@transmute.industries</email>
+        </address>
+      </contact>
+      <t>Orie contributed examples, text, and URN structure to earlier draft versions of this specification.</t>
+      <contact initials="A." surname="Chamayou" fullname="Amaury Chamayou">
+        <organization>Microsoft</organization>
+        <address>
+          <postal>
+            <country>United Kingdom</country>
+          </postal>
+          <email>amaury.chamayou@microsoft.com</email>
+        </address>
+      </contact>
+      <t>Amaury made crucial contributions that ensured interoperability between implementations, made the examples more expressive and consistent, and improved the overall quality of the document.</t>
+      <contact initials="D." surname="Brooks" fullname="Dick Brooks">
+        <organization>Business Cyber Guardian</organization>
+        <address>
+          <postal>
+            <country>United States of America</country>
+          </postal>
+          <email>dick@businesscyberguardian.com</email>
+        </address>
+      </contact>
+      <t>Dick contributed use cases and helped improve the expressiveness and consistency of the examples.</t>
+      <contact initials="R. A." surname="Martin" fullname="Robert Martin">
+        <organization>MITRE Corporation</organization>
+        <address>
+          <postal>
+            <country>United States of America</country>
+          </postal>
+          <email>ramartin@mitre.org</email>
+        </address>
+      </contact>
+      <t>Bob contributed use cases and helped author and improve the document.</t>
+      <contact initials="S." surname="Lasker" fullname="Steve Lasker">
+        <address>
+          <email>stevenlasker@hotmail.com</email>
+        </address>
+      </contact>
+      <t>Steve contributed architectural insights, particularly around asynchronous operations, and participated in the initial writing of the document.</t>
+      <contact initials="N." surname="Bates" fullname="Nicole Bates">
+        <organization>Microsoft</organization>
+        <address>
+          <postal>
+            <country>United States of America</country>
+          </postal>
+          <email>nicolebates@microsoft.com</email>
+        </address>
+      </contact>
+      <t>Nicole contributed reviews and edits that improved the quality of the text.</t>
+      <contact initials="R." surname="Williams" fullname="Roy Williams">
+        <address>
+          <postal>
+            <country>United States of America</country>
+          </postal>
+          <email>roywill@msn.com</email>
+        </address>
+      </contact>
+      <t>Roy contributed the Receipt refresh use case and associated resource definition.</t>
+    </section>
+
+<!-- [rfced]  Please review the "type" attribute of each sourcecode element
+in the XML file to ensure correctness. If the current list of preferred
+values for "type" (https://www.rfc-editor.org/materials/sourcecode-types.txt) 
+does not contain an applicable type, then feel free to let us
+know. Also, it is acceptable to leave the "type" attribute not
+set.  
+
+Note that we updated the type from "http" to "http-message" for the examples 
+in Sections 2.3 and 2.3.2 as "http" is not a valid type.
+-->
+
+<!-- [rfced] Inconsistent use of <tt> 
+
+a) Section 4.4.2.1: "CWT_Claims" appears both in <tt> and in
+single quotes. May we use <tt> for both instances?
+
+Original:
+   ... in a CWT_Claims header parameter [RFC9597] ...  [in <tt>]
+   ... in the 'CWT_Claims' header parameter ...
+
+Perhaps:
+   ... in a CWT_Claims header parameter [RFC9597] ...  [in <tt>]
+   ... in the CWT_Claims header parameter ...          [in <tt>]
+
+b) Section 2: The media type
+"application/concise-problem-details+cbor" is not in <tt>,
+whereas "application/cbor" is in <tt> elsewhere in the text.
+May we apply <tt> to this media type?
+
+c) Section 2: The field names "title" and "detail" are not in
+<tt> in the bulleted list but are in <tt> in the paragraph that
+follows. May we apply <tt> to the field names in the list?
+-->
+
+<!-- [rfced] Terminology
+ 
+a) Throughout the text, the following terminology appears to be used 
+inconsistently. Please review these occurrences and let us know if/how 
+they may be made consistent.  
+  
+  EntryID (running text) vs. entry ID (in examples)
+
+  Location header field vs. Location header
+
+  Retry-After header field vs. Retry-After header
+    [Note: RFC 9110 uses "Retry-After header field"]
+
+  SHA-256 vs. sha-256 (both within examples)
+
+b) Section 1.1 uses "Verifiers" and Section 2.1 uses "relying
+parties". RFC 9943 does not define "Verifier", but it does define
+"Relying Party". Should "Verifiers" be updated to "Relying
+Parties", and should "relying parties" in Section 2.1 be
+capitalized?
+
+c) Section 4.4.1.2 uses "Transparency Log", which does not appear
+in RFC 9943. Should this be updated to a term defined in RFC 9943
+(e.g., "Append-only Log")?
+
+Original:
+   Since the purpose of this API is to ultimately put the message
+   payloads on a Transparency Log, there is limited risk of
+   eavesdropping.
+
+d) Section 4.1 uses "verifiable data structures" (lowercase),
+whereas the rest of the document uses "Verifiable Data
+Structure" per RFC 9943. Should this instance be capitalized,
+or is the generic sense intended?
+
+Original:
+   All questions of security of the related COSE formats,
+   algorithm choices, cryptographic envelopes, verifiable data
+   structures, and the like are handled elsewhere and are out 
+   of scope for this document.
+
+e) Section 4.4.2.1 uses "statement" (lowercase), whereas
+"Statement" is capitalized elsewhere, as defined in RFC 9943.
+Should the first instance below be capitalized (or updated to
+"Signed Statement")? We assume the second instance is intended
+in the generic sense.
+
+Original:
+   Once a statement is made, it is intended to be immutable and
+   non-repudiable, ...
+
+   There could be issues at the payload level (for instance, the
+   statement "it is raining" may be true when first submitted ...
+
+f) We made the following updates for consistency. Please let us know of 
+any objections.
+
+  Authentication -> authentication
+  Base64Url -> base64url (per RFC 7515)
+-->
+
+<!-- [rfced] Abbreviations
+ 
+a) FYI - We have added expansions for the following
+abbreviations per Section 3.6 of RFC 7322 ("RFC Style Guide").
+Please review each expansion in the document carefully to
+ensure correctness.
+
+  - Concise Binary Object Representation (CBOR) 
+  - CBOR Object Signing and Encryption (COSE) 
+  - Representational State Transfer (REST) 
+
+b) As recommended in the Web Portion of the Style Guide
+<https://www.rfc-editor.org/styleguide/part2/#exp_abbrev>, once an
+abbreviation is introduced, the abbreviated form should be used
+thereafter. We have applied this style to the following term:
+
+  - denial-of-service -> DoS
+-->
+
+<!-- [rfced] Please review the "Inclusive Language" portion of the online 
+Style Guide <https://www.rfc-editor.org/authors/rfc-style-guide/#inclusive-language>
+and let us know if any changes are needed.  Updates of this nature typically
+result in more precise language, which is helpful for readers.
+
+For example, please consider whether the following term should be updated: 
+  - man-in-the-middle
+
+Possible substitutions:
+  - on-path attacker
+  - adversary-in-the-middle
+-->
+
+  </back>
+</rfc>
