@@ -285,6 +285,7 @@ Current:
    The Resolve Receipt resource resolves the Receipt for a given
    EntryID.
 -->        
+<!-- [authors] Thank you, no further update is needed. -->
         <name>Transparency Service Keys</name>
         <t>The Transparency Service Keys resource, located at <tt>/.well-known/scitt-keys</tt> (registered in accordance with <xref target="RFC8615"/>; see <xref target="sec-well-known-uri-for-key-discovery"/>), is used to discover the public keys that can be used by relying parties to verify Receipts issued by the Transparency Service.</t>
         <t>Clients interact with this resource by issuing an HTTP GET request and <bcp14>MUST</bcp14> include <tt>Accept: application/cbor</tt> in the request.
