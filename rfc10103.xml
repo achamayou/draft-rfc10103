@@ -553,8 +553,9 @@ convention used in the examples, and this citation does not
 appear to be required to implement this specification, may we
 move RFC 8792 to the Informative References section?   
 -->
+<!-- [authors] We agree with (a), (b), and (c). The suggested changes for (a) and (c) have been gratefully applied, and we agree with the update already made for (b). -->
 
-          <t>If the Transparency Service is able to produce a Receipt within a reasonable time, it <bcp14>MAY</bcp14> return it directly.</t>
+          <t>If the Transparency Service is able to produce a Receipt within a reasonable time, it <bcp14>MAY</bcp14> return it directly. The following example uses a SHA-256 Merkle Tree <xref target="RFC9162"/>.</t>
 
 <!--[rcfced] Sections 2.3.1 and 2.4.1: The comment "RFC9162
 SHA-256" in the examples appears to label vds value 1, which is
@@ -1170,7 +1171,6 @@ The normative behavior of this resource and its <tt>/{kid_value}</tt> sub-resour
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9679.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9597.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9921.xml"/>
-        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3161.xml"/>
         <reference anchor="NIST.SP.800-57pt1r5" target="https://doi.org/10.6028/NIST.SP.800-57pt1r5">
           <front>
@@ -1192,6 +1192,7 @@ The normative behavior of this resource and its <tt>/{kid_value}</tt> sub-resour
 IESG state: I-D exists
 -->
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.draft-ietf-rats-epoch-markers-09.xml" />
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9162.xml"/>
       </references>
     </references>
