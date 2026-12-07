@@ -674,6 +674,7 @@ Perhaps:
    / detail /        -2: \
            "Signed Statement did not contain proof of possession"
 -->
+<!-- [authors] We agree; the suggested change has been gratefully applied. -->
 
           <sourcecode type="http-message"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
@@ -682,8 +683,8 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/concise-problem-details+cbor
 
 {
-  / title /         -1: "\
-          Confirmation Missing",
+  / title /         -1: \
+          "Confirmation Missing",
   / detail /        -2: \
           "Signed Statement did not contain proof of possession"
 }]]></sourcecode>
