@@ -212,6 +212,7 @@ Current:
    SCRAPI is not a CoAP API, but Concise Problem Details objects
    [RFC9290] provide a useful encoding for problem details ...
 -->
+<!-- [authors] Thank you, no further update is needed. -->
 
       <t>SCRAPI is not a CoAP API, but Concise Problem Details objects <xref target="RFC9290"/> provide a useful encoding for problem details and avoid the need to mix CBOR and JSON in resource or client implementations.</t>
       <t>The following are examples of errors. Note that the examples use "\" line wrapping as described in <xref target="RFC8792"/>:
