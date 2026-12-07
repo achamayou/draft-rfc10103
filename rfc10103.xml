@@ -1006,8 +1006,9 @@ Perhaps:
    their registered Statements, either periodically or as needed,
    depending on the use case.
 -->
+<!-- [authors] Agreed, we have gratefully applied the suggested change. -->
 
-            <t>Clients of Transparency Services that need to detect delayed or lost registrations <bcp14>MUST</bcp14> ensure that Receipts are available for their registered Statements, either on a periodic or needs-must basis, depending on the use case.</t>
+            <t>Clients of Transparency Services that need to detect delayed or lost registrations <bcp14>MUST</bcp14> ensure that Receipts are available for their registered Statements, either periodically or as needed, depending on the use case.</t>
             <t>Beyond this, implementers of Transparency Services <bcp14>MUST</bcp14> follow general good practice for defending against network attacks such as flooding, including defenses such as rate limiting.</t>
           </section>
           <section anchor="sec-eavesdropping">
