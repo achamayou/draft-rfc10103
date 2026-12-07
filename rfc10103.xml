@@ -1093,8 +1093,9 @@ Perhaps:
    registration, in which case it is indistinguishable from a
    man-in-the-middle or DoS attack on this interface.
 -->             
+<!-- [authors] Agreed; we have gratefully applied the suggested change, replacing "else" with ", in which case". -->
              
-            Thus, any message deletion attack must occur prior to registration else it is indistinguishable from a man-in-the-middle or DoS attack on this interface.</t>
+            Thus, any message deletion attack must occur prior to registration, in which case it is indistinguishable from a man-in-the-middle or DoS attack on this interface.</t>
           </section>
           <section anchor="sec-use-of-unauthenticated-http-metadata">
             <name>Use of Unauthenticated HTTP Metadata</name>
