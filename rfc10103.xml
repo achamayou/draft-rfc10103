@@ -574,6 +574,7 @@ or
 Perhaps B (RFC reference):
    / vds       / 395 : 1, # RFC 9162 SHA-256
 -->          
+<!-- [authors] We agree with Option A ("RFC9162_SHA256") and have gratefully applied the suggested change in Sections 2.3.1 and 2.4.1. -->
           <sourcecode type="http-message"><![CDATA[
 HTTP/1.1 201 Created
 Location: https://transparency.example/entries/67ed...befe
@@ -585,7 +586,7 @@ Body (in CBOR diagnostic notation)
   / protected   / <<{
     / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
     / algorithm / 1 : -7,  # ES256
-    / vds       / 395 : 1, # RFC9162 SHA-256
+    / vds       / 395 : 1, # RFC9162_SHA256
     / claims / 15 : {
       / issuer  / 1 : "https://blue.notary.example",
       / subject / 2 : "https://green.software.example/cli@v1.2.3",
@@ -833,7 +834,7 @@ Body (in CBOR diagnostic notation)
   / protected   / <<{
     / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
     / algorithm / 1 : -7,  # ES256
-    / vds       / 395 : 1, # RFC9162 SHA-256
+    / vds       / 395 : 1, # RFC9162_SHA256
     / claims / 15 : {
       / issuer  / 1 : "https://blue.notary.example",
       / subject / 2 : "https://green.software.example/cli@v1.2.3",
