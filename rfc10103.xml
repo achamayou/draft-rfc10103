@@ -795,9 +795,10 @@ Perhaps:
    obtain a fresh Receipt for a previously registered Signed
    Statement.
 -->
+<!-- [authors] Agreed; your suggested change has been gratefully applied. -->
 
         <t>The Resolve Receipt resource resolves the Receipt for a given <tt>EntryID</tt>.
-It is the resource identified by the <tt>Location</tt> header returned in the 202 Accepted response to an asynchronous registration request (see <xref target="sec-register-signed-statement"/>), and it may also be used at any later time to obtain a fresh Receipt for a previously registered Signed Statement.</t>
+It is the resource identified by the <tt>Location</tt> header returned in the 201 Created or 202 Accepted response to a registration request (see <xref target="sec-register-signed-statement"/>), and it may also be used at any later time to obtain a fresh Receipt for a previously registered Signed Statement.</t>
         <t>A client polls this resource to obtain the Receipt.
 The response is one of the following:</t>
         <ul spacing="normal">
