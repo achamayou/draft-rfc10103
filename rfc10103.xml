@@ -1022,7 +1022,7 @@ Perhaps:
           <section anchor="sec-eavesdropping">
             <name>Eavesdropping</name>
             <t>Since the purpose of this API is to ultimately put the message payloads on a Transparency Log, there is limited risk of eavesdropping.
-Nonetheless, transparency may mean "within a limited community" rather than "in full public", so implementers <bcp14>MUST</bcp14> add protections against man-in-the-middle attacks and network eavesdropping, such as TLS.</t>
+Nonetheless, transparency may mean "within a limited community" rather than "in full public", so implementers <bcp14>MUST</bcp14> add protections against on-path attacks and network eavesdropping, such as TLS.</t>
           </section>
           <section anchor="sec-message-modification-attacks">
             <name>Message Modification Attacks</name>
@@ -1094,7 +1094,7 @@ Perhaps:
    man-in-the-middle or DoS attack on this interface.
 -->             
              
-            Thus, any message deletion attack must occur prior to registration else it is indistinguishable from a man-in-the-middle or DoS attack on this interface.</t>
+            Thus, any message deletion attack must occur prior to registration else it is indistinguishable from an on-path or DoS attack on this interface.</t>
           </section>
           <section anchor="sec-use-of-unauthenticated-http-metadata">
             <name>Use of Unauthenticated HTTP Metadata</name>
@@ -1407,6 +1407,7 @@ Possible substitutions:
   - on-path attacker
   - adversary-in-the-middle
 -->
+<!-- [authors] Thank you for the review. We have replaced "man-in-the-middle" with "on-path" in Sections 4.4.1.2 and 4.4.2.2, and found no other terms requiring updates. -->
 
   </back>
 </rfc>
