@@ -936,6 +936,7 @@ Current:
    As such, this section addresses only the security
    considerations that are relevant at that implementation layer.
 -->
+<!-- [authors] Thank you, no further update is needed. -->
 
 As such, this section addresses only the security considerations that are relevant at that implementation layer.
 All questions of security of the related COSE formats, algorithm choices, cryptographic envelopes, verifiable data structures, and the like are handled elsewhere and are out of scope for this document.</t>
