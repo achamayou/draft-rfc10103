@@ -106,7 +106,7 @@ updated as "SCITT service" to avoid redundancy?
       <section anchor="sec-scope">
         <name>Scope and Relation to the SCITT Architecture</name>
         <t>The SCITT Architecture <xref target="RFC9943"/> specifies the conceptual roles, message structures, and workflows of a Transparency Service, but it does not define a concrete protocol by which clients interact with that service.
-This document specifies one such concrete protocol: an HTTP-based Representational State Transfer (REST) API that realizes those interactions in an interoperable way.
+This document specifies one such concrete protocol: an HTTP-based Representational State Transfer (REST) API that realizes those interactions in an interoperable way.</t>
 
 <!-- [rfced] The phrase "normative requirements of the SCITT
 Architecture" does not appear elsewhere in this document. May
@@ -126,8 +126,8 @@ Perhaps:
    expressed using BCP 14 keywords and that pertain to the
    externally observable behavior of a Transparency Service, ...
 -->
+<!-- [authors] Agreed; this sentence has been gratefully removed. -->
 
-References in this specification to "normative requirements of the SCITT Architecture" are to the requirements expressed using BCP 14 keywords <xref target="RFC2119"/> <xref target="RFC8174"/> in <xref target="RFC9943"/> that pertain to the externally observable behavior of a Transparency Service, such as the registration of Signed Statements, the issuance and validation of Receipts, and the publication of the keys used to verify Receipts.</t>
         <t>In particular, this document defines HTTP resources that satisfy the requirements in the following sections of <xref target="RFC9943"/>:</t>
         <ul spacing="normal">
           <li>
