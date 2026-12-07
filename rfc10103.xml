@@ -700,6 +700,7 @@ Current:
    "Signed Statement not accepted by the current \
    Registration Policy"
 -->
+<!-- [authors] Thank you, no further update is needed. -->
 
           <sourcecode type="http-message"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
