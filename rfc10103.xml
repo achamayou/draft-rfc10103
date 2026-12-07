@@ -186,14 +186,14 @@ Original:
     <section anchor="sec-resources">
       <name>Resources</name>
       <t>All messages are sent as HTTP GET or POST requests.</t>
-      <t>If the Transparency Service cannot process a client's request, it <bcp14>MUST</bcp14> return an HTTP 4xx or 5xx status code, and the body <bcp14>MUST</bcp14> be a Concise Problem Details object (application/concise-problem-details+cbor) <xref target="RFC9290"/>.</t>
+      <t>If the Transparency Service cannot process a client's request, it <bcp14>MUST</bcp14> return an HTTP 4xx or 5xx status code, and the body <bcp14>MUST</bcp14> be a Concise Problem Details object (<tt>application/concise-problem-details+cbor</tt>) <xref target="RFC9290"/>.</t>
       <t>The Concise Problem Details object <bcp14>MUST</bcp14> contain the following fields:</t>
       <ul spacing="normal">
         <li>
-          <t>title: A human-readable string identifying the error that prevented the Transparency Service from processing the request, ideally short and suitable for inclusion in log messages.</t>
+          <t><tt>title</tt>: A human-readable string identifying the error that prevented the Transparency Service from processing the request, ideally short and suitable for inclusion in log messages.</t>
         </li>
         <li>
-          <t>detail: A human-readable string describing the error in more depth, ideally with sufficient detail to enable the error to be rectified.</t>
+          <t><tt>detail</tt>: A human-readable string describing the error in more depth, ideally with sufficient detail to enable the error to be rectified.</t>
         </li>
       </ul>
       <t>As specified by <xref section="2" sectionFormat="of" target="RFC9290"/>, the <tt>title</tt> and <tt>detail</tt> values use <tt>oltext</tt>, which is either an unadorned Concise Binary Object Representation (CBOR) text string (<tt>text</tt>) or a language-tagged text string (<tt>tag38</tt>).
@@ -1060,7 +1060,7 @@ Current:
 -->
 <!-- [authors] Thank you, no further update is needed. -->
 
-When a timestamp from a third party is required, the COSE header parameters defined in <xref target="RFC9921"/> for including timestamp tokens <xref target="RFC3161"/> or a similar mechanism (for example, an Epoch Marker Claim <xref target="I-D.ietf-rats-epoch-markers"/> in the 'CWT_Claims' header parameter) <bcp14>SHOULD</bcp14> be used, unless another protected-header mechanism is specified by the applicable profile.
+When a timestamp from a third party is required, the COSE header parameters defined in <xref target="RFC9921"/> for including timestamp tokens <xref target="RFC3161"/> or a similar mechanism (for example, an Epoch Marker Claim <xref target="I-D.ietf-rats-epoch-markers"/> in the <tt>CWT_Claims</tt> header parameter) <bcp14>SHOULD</bcp14> be used, unless another protected-header mechanism is specified by the applicable profile.
 Other mechanisms for including timestamps in the protected header <bcp14>MAY</bcp14> also be used.</t>
           </section>
           <section anchor="sec-message-deletion-attacks">
@@ -1298,6 +1298,7 @@ c) Section 2: The field names "title" and "detail" are not in
 <tt> in the bulleted list but are in <tt> in the paragraph that
 follows. May we apply <tt> to the field names in the list?
 -->
+<!-- [authors] Agreed on (a), (b), and (c); the suggested changes have been gratefully applied. -->
 
 <!-- [rfced] Terminology
  
