@@ -634,6 +634,7 @@ Section 5.2:
    responses (e.g., 202, 204, 429, and 503), unless the service does
    not support client polling or retries for those responses.
 -->          
+<!-- [authors] Addressed; changed MAY to SHOULD in Section 2.3.2 for consistency with Sections 2.4.2 and 5.2. -->
           <name>Status 202 - Registration Is Running</name>
           <t>In cases where the registration request is accepted but the Transparency Service is not able to produce a Receipt in a reasonable time, it returns a 202 Accepted response, as shown in this non-normative example:</t>
           <sourcecode type="http-message"><![CDATA[
@@ -643,7 +644,7 @@ Content-Length: 0
 Retry-After: <seconds>]]></sourcecode>
           <t>The response <bcp14>MUST</bcp14> contain a <tt>Location</tt> header field whose value is the URL of the eventual Receipt resource (see <xref target="sec-resolve-receipt"/>).
 The client polls this resource to retrieve the Receipt once registration completes.</t>
-          <t>The Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.</t>
+          <t>The Transparency Service <bcp14>SHOULD</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.</t>
         </section>
         <section anchor="sec-status-400-invalid-client-request">
           <name>Status 400 - Invalid Client Request</name>
