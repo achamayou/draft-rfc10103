@@ -1280,6 +1280,11 @@ set.
 Note that we updated the type from "http" to "http-message" for the examples 
 in Sections 2.3 and 2.3.2 as "http" is not a valid type.
 -->
+<!-- [authors] Thank you! We agree with the updates from "http" to
+"http-message" in Sections 2.3 and 2.3.2, and we have reviewed all
+<sourcecode> "type" attributes in the document ("cbor-diag" and
+"http-message") and confirmed they are correct. No further updates are
+needed. -->
 
 <!-- [rfced] Inconsistent use of <tt> 
 
