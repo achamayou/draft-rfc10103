@@ -178,8 +178,9 @@ Original:
    "Transparent Statement", "Artifact Repositories", "Transparency 
    Service" and "Registration Policy" as defined in [RFC9943]. 
 -->
+<!-- [authors] Agreed; "Artifact Repositories" has been gratefully removed. -->
 
-<t>This specification uses the terms "Signed Statement", "Receipt", "Transparent Statement", "Artifact Repositories", "Transparency Service", and "Registration Policy" as defined in <xref target="RFC9943"/>.</t>
+<t>This specification uses the terms "Signed Statement", "Receipt", "Transparent Statement", "Transparency Service", and "Registration Policy" as defined in <xref target="RFC9943"/>.</t>
         <t>This specification uses "payload" as defined in <xref target="RFC9052"/>.</t>
       </section>
     </section>
