@@ -79,15 +79,16 @@ Perhaps:
 b) Should one instance of "SCITT Transparency Service" in Section 1 be 
 updated as "SCITT service" to avoid redundancy?  
 -->
+<!-- [authors] Addressed (a) and (b): because "Transparency Service" is the capitalized term defined in RFC 9943 and used throughout this document, we updated "SCITT Transparency Service" to "Transparency Service" in both the Abstract and Section 1 (avoiding redundancy and expanding "SCITT" on its first mention in the Abstract at "SCITT Architecture"), and added "in RFC 9943" to the Abstract. -->
     <abstract>
-<t>This document specifies a Representational State Transfer (REST) API with the HTTP resources, request and response messages, and error handling needed for an interoperable implementation of a SCITT Transparency Service, as defined by the Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture.</t>
+<t>This document specifies a Representational State Transfer (REST) API with the HTTP resources, request and response messages, and error handling needed for an interoperable implementation of a Transparency Service, as defined by the Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture in RFC 9943.</t>
     </abstract>
   </front>
   <middle>
 
     <section anchor="sec-introduction">
       <name>Introduction</name>
-      <t>The Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture <xref target="RFC9943"/> defines the core objects, identifiers, and workflows necessary to interact with a SCITT Transparency Service:</t>
+      <t>The Supply Chain Integrity, Transparency, and Trust (SCITT) Architecture <xref target="RFC9943"/> defines the core objects, identifiers, and workflows necessary to interact with a Transparency Service:</t>
       <ul spacing="normal">
         <li>
           <t>Signed Statements</t>
