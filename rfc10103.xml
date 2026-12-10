@@ -53,6 +53,13 @@
 <!-- [rfced] Please insert any keywords (beyond those that appear in
 the title) for use on https://www.rfc-editor.org/search. 
 -->
+<!-- [authors] We have added keywords for SCRAPI, REST, HTTP, COSE, and CBOR. -->
+
+    <keyword>SCRAPI</keyword>
+    <keyword>REST</keyword>
+    <keyword>HTTP</keyword>
+    <keyword>COSE</keyword>
+    <keyword>CBOR</keyword>
 
 <!--[rfced] SCITT
 
@@ -137,7 +144,7 @@ References in this specification to "normative requirements of the SCITT Archite
             <t>Issuance of Receipts and construction of Transparent Statements (<xref target="RFC9943" section="7"/>), realized by the Receipt resolution resource defined in <xref target="sec-resolve-receipt"/>.</t>
           </li>
           <li>
-            <t>Discovery of the Transparency Service verification keys used by Verifiers to validate Receipts (Sections <xref target="RFC9943" sectionFormat="bare" section="5.1.2"/> and <xref target="RFC9943" sectionFormat="bare" section="9.4"/> of <xref target="RFC9943"/>), realized by the resource defined in <xref target="sec-transparency-service-keys"/>.</t>
+            <t>Discovery of the Transparency Service verification keys used by Relying Parties to validate Receipts (Sections <xref target="RFC9943" sectionFormat="bare" section="5.1.2"/> and <xref target="RFC9943" sectionFormat="bare" section="9.4"/> of <xref target="RFC9943"/>), realized by the resource defined in <xref target="sec-transparency-service-keys"/>.</t>
           </li>
         </ul>
         <t>The mandatory-to-implement resources listed above are sufficient for an interoperable Transparency Service.</t>
@@ -289,7 +296,7 @@ Current:
 -->        
 <!-- [authors] Thank you, no further update is needed. -->
         <name>Transparency Service Keys</name>
-        <t>The Transparency Service Keys resource, located at <tt>/.well-known/scitt-keys</tt> (registered in accordance with <xref target="RFC8615"/>; see <xref target="sec-well-known-uri-for-key-discovery"/>), is used to discover the public keys that can be used by relying parties to verify Receipts issued by the Transparency Service.</t>
+        <t>The Transparency Service Keys resource, located at <tt>/.well-known/scitt-keys</tt> (registered in accordance with <xref target="RFC8615"/>; see <xref target="sec-well-known-uri-for-key-discovery"/>), is used to discover the public keys that can be used by Relying Parties to verify Receipts issued by the Transparency Service.</t>
         <t>Clients interact with this resource by issuing an HTTP GET request and <bcp14>MUST</bcp14> include <tt>Accept: application/cbor</tt> in the request.
 The Transparency Service <bcp14>MUST</bcp14> respond with a COSE Key Set, as defined in <xref section="7" sectionFormat="of" target="RFC9052"/>, serialized as <tt>application/cbor</tt>.</t>
         <t>Request:</t>
@@ -322,7 +329,7 @@ Body (in CBOR diagnostic notation)
 ]]]></sourcecode>
         <t>The Transparency Service <bcp14>MAY</bcp14> stop returning keys 
 it no longer uses to issue Receipts from that resource, following a reasonable delay.
-A delay is considered reasonable if it is sufficient for relying parties to have obtained the key needed to verify any previously issued Receipt.
+A delay is considered reasonable if it is sufficient for Relying Parties to have obtained the key needed to verify any previously issued Receipt.
 
 <!-- [rfced] To improve readability, may we update this
 sentence as follows? This update moves the section number 
@@ -355,15 +362,15 @@ Perhaps:
 -->
 <!-- [authors] Agreed; your suggested change has been gratefully applied. -->
 
-Consistent with the key management best practices described in Section 5.3.4 of <xref target="NIST.SP.800-57pt1r5"/>, which distinguishes the originator-usage period (during which a private key is used to apply cryptographic protection) from the recipient-usage period (during which the corresponding public key is used to verify that protection), retired public keys used for signing <bcp14>SHOULD</bcp14> remain available for verification for as long as any Receipts signed with them may still need to be verified, unless an alternative key archival or distribution mechanism preserves verifiability for relying parties.
+Consistent with the key management best practices described in Section 5.3.4 of <xref target="NIST.SP.800-57pt1r5"/>, which distinguishes the originator-usage period (during which a private key is used to apply cryptographic protection) from the recipient-usage period (during which the corresponding public key is used to verify that protection), retired public keys used for signing <bcp14>SHOULD</bcp14> remain available for verification for as long as any Receipts signed with them may still need to be verified, unless an alternative key archival or distribution mechanism preserves verifiability for Relying Parties.
 Retaining retired keys has operational implications: The Transparency Service is responsible for storing those keys (and their associated metadata, such as <tt>kid</tt> values and validity periods) securely and continuously and for serving them via the Individual Transparency Service Key resource (see <xref target="sec-individual-transparency-service-key"/>) for the entire retention period.
-If retired public keys are not retained, Receipts issued under those keys can no longer be verified by relying parties using only the Transparency Service's published key material, which may break the verifiability of previously issued Receipts and disrupt downstream consumers that depend on long-term verification.</t>
+If retired public keys are not retained, Receipts issued under those keys can no longer be verified by Relying Parties using only the Transparency Service's published key material, which may break the verifiability of previously issued Receipts and disrupt downstream consumers that depend on long-term verification.</t>
         <t>A Transparency Service <bcp14>MAY</bcp14> include the <tt>Expires</tt> header field, as defined in <xref section="5.3" sectionFormat="of" target="RFC9111"/>, in responses returned by this resource and by the Individual Transparency Service Key resource (<xref target="sec-individual-transparency-service-key"/>) to indicate how long clients may cache the returned keys.
 A Transparency Service <bcp14>MAY</bcp14> use the <tt>Cache-Control</tt> header field with the <tt>max-age</tt> directive, as defined in <xref section="5.2.2.1" sectionFormat="of" target="RFC9111"/>, for the same purpose; when both are present, <tt>Cache-Control: max-age</tt> takes precedence per <xref section="4.2.1" sectionFormat="of" target="RFC9111"/>.
-The cache lifetime indicated by these headers is a hint about server availability and does not constrain client retention. A relying party that holds a Receipt <bcp14>MUST</bcp14> retain the verification key for as long as it may need to verify that Receipt, independent of any cache lifetime indicated by the Transparency Service.</t>
+The cache lifetime indicated by these headers is a hint about server availability and does not constrain client retention. A Relying Party that holds a Receipt <bcp14>MUST</bcp14> retain the verification key for as long as it may need to verify that Receipt, independent of any cache lifetime indicated by the Transparency Service.</t>
         <t>The presence of these headers does not constitute a guarantee of key availability.
 A Transparency Service may still need to retire a key before any indicated cache lifetime has elapsed, for example, in response to suspected compromise or cryptographic algorithm deprecation.
-In such cases, a relying party that holds a Receipt signed with a retired key can request a fresh Receipt for the same Signed Statement at the same position in the Verifiable Data Structure, signed with a current key.</t>
+In such cases, a Relying Party that holds a Receipt signed with a retired key can request a fresh Receipt for the same Signed Statement at the same position in the Verifiable Data Structure, signed with a current key.</t>
       </section>
       <section anchor="sec-individual-transparency-service-key">
         <name>Individual Transparency Service Key</name>
@@ -484,7 +491,7 @@ Body (in CBOR diagnostic notation)
     / signature alg         / 1:  -35, # ES384
     / key identifier        / 4:   h'75726e3a...32636573',
     / cose sign1 type       / 16:  "application/example+cose",
-    / payload-hash-alg      / 258: -16, # sha-256
+    / payload-hash-alg      / 258: -16, # SHA-256
     / preimage-content-type / 259: "application/spdx+json",
     / payload-location      / 260: "https://.../manifest.json",
     / CWT Claims            / 15: {
@@ -493,7 +500,7 @@ Body (in CBOR diagnostic notation)
     }
   }>>,                          / Protected Header   /
   {},                           / Unprotected Header /
-  / Payload, sha-256 digest of file stored at payload-location /
+  / Payload, SHA-256 digest of file stored at payload-location /
   h'935b5a91...e18a588a',
   h'269cd68f4211dffc...0dcb29c' / Signature /
 ])]]></sourcecode>
@@ -612,7 +619,7 @@ Body (in CBOR diagnostic notation)
 ])]]></sourcecode>
           <t>The response contains the Receipt for the Signed Statement.
 The response <bcp14>MUST</bcp14> contain a <tt>Location</tt> header field whose value is the URL of the Receipt resource (see <xref target="sec-resolve-receipt"/>).
-Fresh Receipts may be requested through the resource identified in the <tt>Location</tt> header.</t>
+Fresh Receipts may be requested through the resource identified in the <tt>Location</tt> header field.</t>
           <t>Transparency Services that support both synchronous and asynchronous registration <bcp14>MUST</bcp14> return the same <tt>Location</tt> URL for the same registered Signed Statement regardless of which registration mode was used.</t>
         </section>
         <section anchor="sec-status-202-registration-is-running">
@@ -634,7 +641,7 @@ Section 5.2:
    responses (e.g., 202, 204, 429, and 503), unless the service does
    not support client polling or retries for those responses.
 -->          
-<!-- [authors] Addressed; changed MAY to SHOULD in Section 2.3.2 for consistency with Sections 2.4.2 and 5.2. -->
+<!-- [authors] Addressed; we have aligned on MAY. Section 2.3.2 is unchanged, and SHOULD has been changed to MAY for the Retry-After header field in Sections 2.4.2 and 5.2. -->
           <name>Status 202 - Registration Is Running</name>
           <t>In cases where the registration request is accepted but the Transparency Service is not able to produce a Receipt in a reasonable time, it returns a 202 Accepted response, as shown in this non-normative example:</t>
           <sourcecode type="http-message"><![CDATA[
@@ -644,7 +651,7 @@ Content-Length: 0
 Retry-After: <seconds>]]></sourcecode>
           <t>The response <bcp14>MUST</bcp14> contain a <tt>Location</tt> header field whose value is the URL of the eventual Receipt resource (see <xref target="sec-resolve-receipt"/>).
 The client polls this resource to retrieve the Receipt once registration completes.</t>
-          <t>The Transparency Service <bcp14>SHOULD</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.</t>
+          <t>The Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field in the HTTP response to help with polling.</t>
         </section>
         <section anchor="sec-status-400-invalid-client-request">
           <name>Status 400 - Invalid Client Request</name>
@@ -804,8 +811,8 @@ Perhaps:
 -->
 <!-- [authors] Agreed; your suggested change has been gratefully applied. -->
 
-        <t>The Resolve Receipt resource resolves the Receipt for a given <tt>EntryID</tt>.
-It is the resource identified by the <tt>Location</tt> header returned in the 201 Created or 202 Accepted response to a registration request (see <xref target="sec-register-signed-statement"/>), and it may also be used at any later time to obtain a fresh Receipt for a previously registered Signed Statement.</t>
+        <t>The Resolve Receipt resource resolves the Receipt for a given entry ID.
+It is the resource identified by the <tt>Location</tt> header field returned in the 201 Created or 202 Accepted response to a registration request (see <xref target="sec-register-signed-statement"/>), and it may also be used at any later time to obtain a fresh Receipt for a previously registered Signed Statement.</t>
         <t>A client polls this resource to obtain the Receipt.
 The response is one of the following:</t>
         <ul spacing="normal">
@@ -816,7 +823,7 @@ The response is one of the following:</t>
             <t>204, while registration is still in progress; or</t>
           </li>
           <li>
-            <t>404, if no Receipt exists for the <tt>EntryID</tt>, including when registration has failed.</t>
+            <t>404, if no Receipt exists for the entry ID, including when registration has failed.</t>
           </li>
         </ul>
         <t>Request:</t>
@@ -864,18 +871,18 @@ Body (in CBOR diagnostic notation)
         </section>
         <section anchor="sec-status-204-registration-is-running">
           <name>Status 204 - Registration Is Running</name>
-          <t>If the registration identified by the <tt>EntryID</tt> is still in progress, the Transparency Service returns a 204 No Content response, as in this non-normative example:</t>
+          <t>If the registration identified by the entry ID is still in progress, the Transparency Service returns a 204 No Content response, as in this non-normative example:</t>
           <sourcecode type="http-message"><![CDATA[
 HTTP/1.1 204 No Content
 Retry-After: <seconds>
 Cache-Control: no-store]]></sourcecode>
 
-          <t>The Transparency Service <bcp14>SHOULD</bcp14> include a <tt>Retry-After</tt> header in the HTTP response to help with polling.
+          <t>The Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field in the HTTP response to help with polling.
 Because a 204 response is transient and the resource is expected to return a Receipt once registration completes, the Transparency Service <bcp14>SHOULD</bcp14> set <tt>Cache-Control: no-store</tt> to prevent caching of the in-progress response.</t>
         </section>
         <section anchor="sec-status-404-not-found">
           <name>Status 404 - Not Found</name>
-          <t>If there is no Receipt found for the specified <tt>EntryID</tt>, the Transparency Service <bcp14>MUST</bcp14> respond with a 4xx-class status code (typically 404 Not Found) and a Concise Problem Details object <xref target="RFC9290"/>, as in the following example:</t>
+          <t>If there is no Receipt found for the specified entry ID, the Transparency Service <bcp14>MUST</bcp14> respond with a 4xx-class status code (typically 404 Not Found) and a Concise Problem Details object <xref target="RFC9290"/>, as in the following example:</t>
           <sourcecode type="http-message"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
 
@@ -1022,7 +1029,7 @@ Perhaps:
           </section>
           <section anchor="sec-eavesdropping">
             <name>Eavesdropping</name>
-            <t>Since the purpose of this API is to ultimately put the message payloads on a Transparency Log, there is limited risk of eavesdropping.
+            <t>Since the purpose of this API is to ultimately put the message payloads on an Append-only Log, there is limited risk of eavesdropping.
 Nonetheless, transparency may mean "within a limited community" rather than "in full public", so implementers <bcp14>MUST</bcp14> add protections against man-in-the-middle attacks and network eavesdropping, such as TLS.</t>
           </section>
           <section anchor="sec-message-modification-attacks">
@@ -1039,7 +1046,7 @@ Nonetheless, transparency may mean "within a limited community" rather than "in 
           <section anchor="sec-replay-attacks">
             <name>Replay Attacks</name>
             <t>Replay attacks are not particularly concerning for SCITT or SCRAPI:
-Once a statement is made, it is intended to be immutable and non-repudiable, so making it twice should not lead to any particular issues.
+Once a Signed Statement is made, it is intended to be immutable and non-repudiable, so making it twice should not lead to any particular issues.
 There could be issues at the payload level (for instance, the statement "it is raining" may be true when first submitted but not when replayed), but, being payload-agnostic, implementations of SCITT cannot be required to address such issues.</t>
             <t>If the semantic content of the payload is time-dependent and susceptible to replay attacks in this way, then timestamps <bcp14>MUST</bcp14> be added to the protected header signed by the Issuer.
 The <tt>iat</tt> claim in a <tt>CWT_Claims</tt> header parameter <xref target="RFC9597"/> <bcp14>MUST</bcp14> be used when the Issuer provides the timestamp itself. 
@@ -1119,7 +1126,7 @@ In its absence, clients that retry a request <bcp14>MUST</bcp14> apply exponenti
       </section>
       <section anchor="sec-server-side-retry-configuration">
         <name>Server-Side Retry Configuration</name>
-        <t>Operators <bcp14>SHOULD</bcp14> configure a minimum retry interval appropriate for the expected registration latency and service capacity and <bcp14>SHOULD</bcp14> communicate it to clients via the <tt>Retry-After</tt> header on relevant responses (e.g., 202, 204, 429, and 503), unless the service does not support client polling or retries for those responses. The interval should account for worst-case registration time, sustainable request volume, and intermediary behavior.</t>
+        <t>Operators <bcp14>SHOULD</bcp14> configure a minimum retry interval appropriate for the expected registration latency and service capacity and <bcp14>MAY</bcp14> communicate it to clients via the <tt>Retry-After</tt> header field on relevant responses (e.g., 202, 204, 429, and 503), unless the service does not support client polling or retries for those responses. The interval should account for worst-case registration time, sustainable request volume, and intermediary behavior.</t>
       </section>
       <section anchor="sec-rate-limiting">
         <name>Rate Limiting</name>
@@ -1375,6 +1382,7 @@ any objections.
   Authentication -> authentication
   Base64Url -> base64url (per RFC 7515)
 -->
+<!-- [authors] Addressed as follows: (a) standardized on "entry ID" (plain text), "Location header field", "Retry-After header field", and "SHA-256"; (b) updated "Verifiers" to "Relying Parties" and capitalized "Relying Party"/"Relying Parties" in Section 2.1; (c) updated "a Transparency Log" to "an Append-only Log" in Section 4.4.1.2; (d) kept "verifiable data structures" lowercase in Section 4.1 (generic sense); (e) updated the first "statement" to "Signed Statement" in Section 4.4.2.1 and kept the second lowercase; (f) agreed with the updates already applied, thank you. -->
 
 <!-- [rfced] Abbreviations
  
