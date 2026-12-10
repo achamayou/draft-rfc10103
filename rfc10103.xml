@@ -520,7 +520,8 @@ Perhaps:
    A Transparency Service verifies the Signed Statement as part of
    applying its Registration Policy.
 -->
-        <t>A Transparency Service depends on the verification of the Signed Statement in the Registration Policy.</t>
+<!-- [authors] Agreed; your suggested wording has been gratefully applied so that Signed Statement verification is clearly described as part of applying the Registration Policy. -->
+        <t>A Transparency Service verifies the Signed Statement as part of applying its Registration Policy.</t>
         <t>The Registration Policy for the Transparency Service <bcp14>MUST</bcp14> be applied before any additional processing.
 The details of Registration Policies are out of scope for this document.</t>
         <t>Signed Statements <bcp14>MAY</bcp14> use detached payloads, as described in <xref target="RFC9943"/>.
