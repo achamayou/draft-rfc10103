@@ -643,6 +643,7 @@ Section 5.2:
    responses (e.g., 202, 204, 429, and 503), unless the service does
    not support client polling or retries for those responses.
 -->          
+<!-- [authors] Addressed; we have aligned on MAY. Section 2.3.2 is unchanged, and SHOULD has been changed to MAY for the Retry-After header field in Sections 2.4.2 and 5.2. -->
           <name>Status 202 - Registration Is Running</name>
           <t>In cases where the registration request is accepted but the Transparency Service is not able to produce a Receipt in a reasonable time, it returns a 202 Accepted response, as shown in this non-normative example:</t>
           <sourcecode type="http-message"><![CDATA[
@@ -870,7 +871,7 @@ HTTP/1.1 204 No Content
 Retry-After: <seconds>
 Cache-Control: no-store]]></sourcecode>
 
-          <t>The Transparency Service <bcp14>SHOULD</bcp14> include a <tt>Retry-After</tt> header field in the HTTP response to help with polling.
+          <t>The Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field in the HTTP response to help with polling.
 Because a 204 response is transient and the resource is expected to return a Receipt once registration completes, the Transparency Service <bcp14>SHOULD</bcp14> set <tt>Cache-Control: no-store</tt> to prevent caching of the in-progress response.</t>
         </section>
         <section anchor="sec-status-404-not-found">
@@ -1120,7 +1121,7 @@ In its absence, clients that retry a request <bcp14>MUST</bcp14> apply exponenti
       </section>
       <section anchor="sec-server-side-retry-configuration">
         <name>Server-Side Retry Configuration</name>
-        <t>Operators <bcp14>SHOULD</bcp14> configure a minimum retry interval appropriate for the expected registration latency and service capacity and <bcp14>SHOULD</bcp14> communicate it to clients via the <tt>Retry-After</tt> header field on relevant responses (e.g., 202, 204, 429, and 503), unless the service does not support client polling or retries for those responses. The interval should account for worst-case registration time, sustainable request volume, and intermediary behavior.</t>
+        <t>Operators <bcp14>SHOULD</bcp14> configure a minimum retry interval appropriate for the expected registration latency and service capacity and <bcp14>MAY</bcp14> communicate it to clients via the <tt>Retry-After</tt> header field on relevant responses (e.g., 202, 204, 429, and 503), unless the service does not support client polling or retries for those responses. The interval should account for worst-case registration time, sustainable request volume, and intermediary behavior.</t>
       </section>
       <section anchor="sec-rate-limiting">
         <name>Rate Limiting</name>
