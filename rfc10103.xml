@@ -755,15 +755,7 @@ Original:
      / detail /        -2: "Operation locator is not in a valid form"
    }
 -->
-
-          <sourcecode type="http-message"><![CDATA[
-HTTP/1.1 400 Bad Request
-Content-Type: application/concise-problem-details+cbor
-
-{
-  / title /         -1: "Invalid locator",
-  / detail /        -2: "Operation locator is not in a valid form"
-}]]></sourcecode>
+<!-- [authors] Thank you for catching this. The "Invalid locator" error is a remnant from an earlier draft and has been removed from Section 2.3.3 (not moved to Section 2.4, as invalid or unknown EntryIDs are already covered by Section 2.4.3 and Section 2's generic "Malformed request" error). -->
 
         </section>
         <section anchor="sec-status-429-too-many-requests">
