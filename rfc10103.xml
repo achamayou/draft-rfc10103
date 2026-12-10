@@ -53,7 +53,7 @@
 <!-- [rfced] Please insert any keywords (beyond those that appear in
 the title) for use on https://www.rfc-editor.org/search. 
 -->
-<!-- [authors] Thank you; we have added keywords for SCRAPI, REST, HTTP, COSE, and CBOR. -->
+<!-- [authors] We have added keywords for SCRAPI, REST, HTTP, COSE, and CBOR. -->
 
     <keyword>SCRAPI</keyword>
     <keyword>REST</keyword>
