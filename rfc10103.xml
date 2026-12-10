@@ -126,7 +126,7 @@ Perhaps:
    expressed using BCP 14 keywords and that pertain to the
    externally observable behavior of a Transparency Service, ...
 -->
-<!-- [authors] Agreed; this sentence has been gratefully removed. -->
+<!-- [authors] Agreed; this sentence has been removed. -->
 
         <t>In particular, this document defines HTTP resources that satisfy the requirements in the following sections of <xref target="RFC9943"/>:</t>
         <ul spacing="normal">
