@@ -379,7 +379,7 @@ Body (in CBOR diagnostic notation)
         <<[
           / size / 9, / leaf / 8,
           / inclusion path /
-          h'7558a95f...e02e35d6'
+          [ h'7558a95f...e02e35d6' ]
         ]>>
       ],
     },
@@ -600,7 +600,7 @@ Body (in CBOR diagnostic notation)
         <<[
           / size / 9, / leaf / 8,
           / inclusion path /
-          h'7558a95f...e02e35d6'
+          [ h'7558a95f...e02e35d6' ]
         ]>>
       ],
     },
