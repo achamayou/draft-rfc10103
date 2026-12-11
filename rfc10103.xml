@@ -115,7 +115,7 @@ finalized. -->
             <t>Issuance of Receipts and construction of Transparent Statements (<xref target="RFC9943" section="7"/>), realized by the Receipt resolution resource defined in <xref target="sec-resolve-receipt"/>.</t>
           </li>
           <li>
-            <t>Discovery of the Transparency Service verification keys used by Relying Parties to validate Receipts (Sections <xref target="RFC9943" sectionFormat="bare" section="5.1.2"/> and <xref target="RFC9943" sectionFormat="bare" section="9.4"/> of <xref target="RFC9943"/>), realized by the resources defined in Sections <xref target="sec-transparency-service-keys" format="counter"/> and <xref target="sec-individual-transparency-service-key" format="counter"/>.</t>
+            <t>Discovery of the Transparency Service verification keys used by Relying Parties to validate Receipts (Sections <xref target="RFC9943" sectionFormat="bare" section="7.1"/> and <xref target="RFC9943" sectionFormat="bare" section="9.4"/> of <xref target="RFC9943"/>), realized by the resources defined in Sections <xref target="sec-transparency-service-keys" format="counter"/> and <xref target="sec-individual-transparency-service-key" format="counter"/>.</t>
           </li>
         </ul>
         <t>The mandatory-to-implement resources listed above are sufficient for an interoperable Transparency Service.</t>
