@@ -1071,7 +1071,7 @@ Current:
 -->
 <!-- [authors] Thank you, no further update is needed. -->
 
-When a timestamp from a third party is required, the COSE header parameters defined in <xref target="RFC9921"/> for including timestamp tokens <xref target="RFC3161"/> or a similar mechanism (for example, an Epoch Marker Claim <xref target="I-D.ietf-rats-epoch-markers"/> in the <tt>CWT_Claims</tt> header parameter) <bcp14>SHOULD</bcp14> be used, unless another protected-header mechanism is specified by the applicable profile.
+When a timestamp from a third party is required, the <tt>3161-ttc</tt> COSE header parameter defined in <xref section="3.2" sectionFormat="of" target="RFC9921"/> for including timestamp tokens <xref target="RFC3161"/> or a similar mechanism (for example, an Epoch Marker Claim <xref target="I-D.ietf-rats-epoch-markers"/> in the <tt>CWT_Claims</tt> header parameter) <bcp14>SHOULD</bcp14> be used, unless another protected-header mechanism is specified by the applicable profile.
 Other mechanisms for including timestamps in the protected header <bcp14>MAY</bcp14> also be used.</t>
           </section>
           <section anchor="sec-message-deletion-attacks">
