@@ -365,7 +365,7 @@ Body (in CBOR diagnostic notation)
 
 / cose-sign1 / 18([
   / protected   / <<{
-    / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
+    / key / 4 : b64'mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk',
     / algorithm / 1 : -7,  # ES256
     / vds       / 395 : 1, # RFC9162_SHA256
     / claims / 15 : {
@@ -586,7 +586,7 @@ Body (in CBOR diagnostic notation)
 
 / cose-sign1 / 18([
   / protected   / <<{
-    / key / 4 : "mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk",
+    / key / 4 : b64'mxA4KiOkQFZ-dkLebSo3mLOEPR7rN8XtxkJe45xuyJk',
     / algorithm / 1 : -7,  # ES256
     / vds       / 395 : 1, # RFC9162_SHA256
     / claims / 15 : {
