@@ -180,7 +180,7 @@ NOTE: '\' line wrapping per RFC 8792
             "Signing algorithm 'WalnutDSA' not supported"
 }]]></sourcecode>
       <t>Most error types are specific to the type of request and are defined in the respective subsections below.
-The one exception is the "malformed" error type, which indicates that the Transparency Service could not parse the client's request because it did not comply with this document:</t>
+General exceptions that apply across all resources are malformed-request errors and rate-limiting responses. The "malformed" error type indicates that the Transparency Service could not parse the client's request because it did not comply with this document:</t>
       <sourcecode type="cbor-diag"><![CDATA[
 NOTE: '\' line wrapping per RFC 8792
 
@@ -197,6 +197,20 @@ Therefore, clients <bcp14>MUST</bcp14> be prepared to handle any HTTP status cod
       <t>Clients handle 5xx responses as defined in Sections <xref section="15.6" sectionFormat="bare" target="RFC9110"/> and <xref section="9.2.2" sectionFormat="bare" target="RFC9110"/> of <xref target="RFC9110"/>.</t>
       <t>Note that in the case of any error response, the Transparency Service <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field per <xref target="RFC9110"/> in order to request a minimum time for the client to wait before retrying the request.
 In the absence of this header field, this document does not specify a minimum.</t>
+      <t>As the other cross-resource error response, when a client exceeds a configured rate limit on any Transparency Service resource (for example, by submitting requests or polling for a Receipt too frequently), the Transparency Service returns a 429 Too Many Requests response (see <xref target="sec-rate-limiting"/>), as in the following non-normative example:</t>
+      <sourcecode type="http-message"><![CDATA[
+NOTE: '\' line wrapping per RFC 8792
+
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/concise-problem-details+cbor
+Retry-After: <seconds>
+
+{
+  / title /         -1: \
+          "Too Many Requests",
+  / detail /        -2: \
+          "Only <number> requests per <period> are allowed."
+}]]></sourcecode>
       <t>The following subsections specify the HTTP resources required for conformance, as listed in <xref target="sec-scope"/>.</t>
       <section anchor="sec-transparency-service-keys">
         <name>Transparency Service Keys</name>
@@ -411,7 +425,8 @@ Section 5.2:
    responses (e.g., 202, 204, 429, and 503), unless the service does
    not support client polling or retries for those responses.
 -->          
-<!-- [authors] Addressed; we have aligned on MAY. Section 2.3.2 is unchanged, and SHOULD has been changed to MAY for the Retry-After header field in Sections 2.4.2 and 5.2. 
+<!-- [authors] Addressed; we have aligned on MAY. Section 2.3.2 is unchanged, and SHOULD has been changed to MAY for the Retry-After header field in Sections 2.4.2 and 5.2.
+Section 5.3 has also been aligned on MAY for the Retry-After header field.
 
 [rfced] SHOULD -> MAY needs AD review.
 
@@ -503,23 +518,6 @@ Original:
 [rfced] The deleted text requires AD approval.
  -->
 
-        </section>
-        <section anchor="sec-status-429-too-many-requests">
-          <name>Status 429 - Too Many Requests</name>
-          <t>If a client is polling for an in-progress registration too frequently, then the Transparency Service <bcp14>MAY</bcp14>, in addition to implementing rate limiting, return a 429 response:</t>
-          <sourcecode type="http-message"><![CDATA[
-NOTE: '\' line wrapping per RFC 8792
-
-HTTP/1.1 429 Too Many Requests
-Content-Type: application/concise-problem-details+cbor
-Retry-After: <seconds>
-
-{
-  / title /         -1: \
-          "Too Many Requests",
-  / detail /        -2: \
-          "Only <number> requests per <period> are allowed."
-}]]></sourcecode>
         </section>
       </section>
       <section anchor="sec-resolve-receipt">
@@ -778,7 +776,7 @@ In its absence, clients that retry a request <bcp14>MUST</bcp14> apply exponenti
         <name>Rate Limiting</name>
         <t>As noted in Sections <xref target="sec-authentication" format="counter"/> and <xref target="sec-denial-of-service-attacks" format="counter"/>, rate limiting or other DoS mitigations are required.
 The specific per-client policy is implementation dependent and typically varies with whether and how clients are authenticated (e.g., per identity for authenticated clients versus per source IP for unauthenticated clients), the cost of the operation, and the deployment environment.</t>
-        <t>When a client exceeds the configured rate limit, the Transparency Service <bcp14>MUST</bcp14> return a 429 response (see <xref target="sec-status-429-too-many-requests"/>) that includes a <tt>Retry-After</tt> header field.</t>
+        <t>When a client exceeds the configured rate limit, the Transparency Service <bcp14>MUST</bcp14> return a 429 response (see the example in <xref target="sec-resources"/>) and <bcp14>MAY</bcp14> include a <tt>Retry-After</tt> header field.</t>
       </section>
     </section>
     <section anchor="sec-iana-considerations">
